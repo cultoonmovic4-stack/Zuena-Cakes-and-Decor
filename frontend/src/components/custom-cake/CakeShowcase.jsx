@@ -4,224 +4,223 @@
  * Purely visual — no form logic lives here.
  */
 import weddingImg from '../../assets/images/4.jpg'
-import culturalImg from '../../assets/images/1.jpg'
-import themedCoatImg from '../../assets/images/6.jpg'
 import graduationImg from '../../assets/images/gd 4.jpg'
 import professionImg from '../../assets/images/5.jpg'
 import birthdayImg from '../../assets/images/2.jpg'
 import colourfulImg from '../../assets/images/9.jpg'
 import processImg from '../../assets/images/10.jpg'
 
-const HERO_FACTS = [
-  ['Process', '4-step request'],
-  ['Review', 'By our bakers'],
-  ['At submission', 'No payment taken'],
-]
-
 export function HeroShowcase() {
   return (
     <section
       aria-labelledby="custom-cake-hero-heading"
-      className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-14 sm:pb-20"
+      className="w-full bg-[#141210] py-16 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-12"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        {/* Copy */}
-        <div className="lg:col-span-6" data-aos="fade-up">
-          <p className="flex items-center gap-3 m-0 text-xs uppercase tracking-[0.25em] text-champagne-gold font-medium">
-            <span aria-hidden="true" className="inline-block w-8 h-px bg-primary-gold" />
-            BESPOKE CREATIONS
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <p className="text-xs font-sans uppercase tracking-[0.26em] text-champagne-gold mb-4">
+            Bespoke Patisserie
           </p>
           <h1
             id="custom-cake-hero-heading"
-            className="mt-5 mb-5 text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.1] font-serif font-semibold text-brand-white"
+            className="font-serif font-normal text-4xl sm:text-5xl lg:text-6xl text-brand-white leading-[1.08] mb-4"
           >
-            Request a <span className="text-primary-gold">Custom Cake</span>
+            Request a <span className="italic text-primary-gold">Custom Cake</span>
           </h1>
-          <p className="text-sm sm:text-base text-gray-300 max-w-xl leading-relaxed m-0">
-            Every celebration deserves something extraordinary. From elegant wedding cakes to creative cultural designs, share your vision with us and let our bakers craft something uniquely yours.
+          <p className="text-base text-gray-300 font-light">
+            Share your vision and let our bakers craft a one-of-a-kind centerpiece for your celebration.
           </p>
-
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            <a
-              href="#request-form"
-              className="inline-flex items-center justify-center px-7 py-3.5 rounded-sm bg-primary-gold hover:bg-gold-highlight text-dark-canvas font-semibold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-[#141210]"
-            >
-              Start Your Request
-            </a>
-            <a
-              href="#consultation-process"
-              className="inline-flex items-center justify-center px-7 py-3.5 rounded-sm border border-white/25 text-gray-100 hover:border-primary-gold hover:text-primary-gold text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold"
-            >
-              How It Works
-            </a>
-          </div>
-
-          <dl className="mt-10 grid grid-cols-3 border-t border-white/15 m-0">
-            {HERO_FACTS.map(([term, detail], i) => (
-              <div
-                key={term}
-                className={`pt-4 pr-3 ${i > 0 ? 'pl-4 border-l border-white/15' : ''}`}
-              >
-                <dt className="text-[11px] uppercase tracking-wider text-gray-400">{term}</dt>
-                <dd className="m-0 mt-1 text-sm text-brand-white font-medium">{detail}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
-        {/* Photography grid */}
-        <div className="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-4" data-aos="fade-up" data-aos-delay="150">
-          <figure className="row-span-2 m-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch bg-[#181512]">
+          <div className="lg:col-span-6 p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
+            <div className="space-y-6">
+              <p className="text-xs font-sans uppercase tracking-[0.24em] text-primary-gold">
+                How Commissioning Works
+              </p>
+              <div className="space-y-4 text-sm text-gray-300 font-light">
+                <p>
+                  <span className="font-mono text-primary-gold mr-3">01</span>
+                  Share event size, flavours &amp; colour palette
+                </p>
+                <p>
+                  <span className="font-mono text-primary-gold mr-3">02</span>
+                  Attach reference inspiration photos if you have any
+                </p>
+                <p>
+                  <span className="font-mono text-primary-gold mr-3">03</span>
+                  Our team confirms availability &amp; tailored quotation
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-8 flex flex-wrap items-center gap-4">
+              <a
+                href="#request-form"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-[0.16em] uppercase transition-colors duration-200 min-h-[44px] group"
+              >
+                <span>Start Your Request</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-y-0.5">
+                  &darr;
+                </span>
+              </a>
+              <a
+                href="#consultation-process"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded border border-primary-gold/55 text-champagne-gold hover:bg-primary-gold/10 hover:border-primary-gold text-xs sm:text-sm font-sans font-medium tracking-[0.14em] uppercase transition-colors duration-200 min-h-[44px]"
+              >
+                How It Works
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 overflow-hidden bg-[#141210]">
             <img
               src={weddingImg}
-              alt="Four-tier white wedding cake with red roses and a gold monogram"
-              className="w-full h-[360px] sm:h-[520px] lg:h-[540px] object-cover border border-white/10"
+              alt="Four-tier custom white floral wedding cake"
+              className="w-full h-auto block"
             />
-            <figcaption className="mt-2 text-[11px] uppercase tracking-wider text-gray-400">
-              Wedding
-            </figcaption>
-          </figure>
-          <figure className="m-0">
-            <img
-              src={culturalImg}
-              alt="Two-tier cultural cake with a striped panel and a bark-textured base"
-              className="w-full h-[160px] sm:h-[240px] lg:h-[250px] object-cover border border-white/10"
-            />
-            <figcaption className="mt-2 text-[11px] uppercase tracking-wider text-gray-400">
-              Cultural
-            </figcaption>
-          </figure>
-          <figure className="m-0">
-            <img
-              src={themedCoatImg}
-              alt="Sculpted cake in the shape of a white lab coat with a stethoscope"
-              className="w-full h-[160px] sm:h-[240px] lg:h-[250px] object-cover border border-white/10"
-            />
-            <figcaption className="mt-2 text-[11px] uppercase tracking-wider text-gray-400">
-              Sculpted &amp; themed
-            </figcaption>
-          </figure>
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-export function ProcessOrbit({ steps, heading, intro, notice }) {
+export function ProcessOrbit({ steps, notice }) {
   return (
     <section
       id="consultation-process"
       aria-labelledby="consultation-process-heading"
-      className="bg-[#1A1815] border-y border-white/10 scroll-mt-20"
+      className="w-full bg-[#141210] grid grid-cols-1 lg:grid-cols-12 overflow-hidden scroll-mt-20"
     >
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12">
-        {/* Photograph, full height of the section on large screens */}
-        <div className="lg:col-span-5 relative min-h-[320px] sm:min-h-[420px] lg:min-h-full" data-aos="fade-up">
-          <img
-            src={processImg}
-            alt="Two-tier cake with lit pink candles, strawberries and sugar flowers on a marble counter"
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        </div>
+      <div className="lg:col-span-5 flex items-center px-4 sm:px-8 lg:pl-12 lg:pr-0 pt-16 sm:pt-20 lg:py-20">
+        <img
+          src={processImg}
+          alt="Two-tier cake with lit pink candles, strawberries and sugar flowers on a marble counter"
+          loading="lazy"
+          className="w-full h-auto block"
+        />
+      </div>
 
-        {/* Content */}
-        <div className="lg:col-span-7 px-4 sm:px-8 lg:px-14 py-12 sm:py-16 lg:py-20">
-          <p className="flex items-center gap-3 m-0 mb-4 text-xs uppercase tracking-[0.25em] text-champagne-gold font-medium">
-            <span aria-hidden="true" className="inline-block w-8 h-px bg-primary-gold" />
-            The Process
-          </p>
-          <h2
-            id="consultation-process-heading"
-            className="m-0 mb-4 text-3xl sm:text-4xl font-serif font-semibold text-primary-gold"
-          >
-            {heading}
-          </h2>
-          <p className="m-0 mb-10 text-sm sm:text-base text-gray-300 leading-relaxed max-w-xl">
-            {intro}
-          </p>
+      <div className="lg:col-span-7 px-4 sm:px-8 lg:px-16 py-20 sm:py-28 lg:py-32">
+        <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+          The Process
+        </p>
+        <h2
+          id="consultation-process-heading"
+          className="font-serif font-normal text-3xl sm:text-5xl text-brand-white mb-12"
+        >
+          From Idea to <span className="italic text-primary-gold">Celebration</span>
+        </h2>
 
-          <ol className="list-none p-0 m-0 border-b border-white/15">
-            {steps.map((step, index) => (
-              <li
-                key={step.number}
-                data-aos="fade-up"
-                data-aos-delay={index * 120}
-                className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[6rem_1fr] items-start gap-4 sm:gap-6 py-6 border-t border-white/15"
-              >
-                <span
-                  aria-hidden="true"
-                  className="font-serif text-5xl sm:text-6xl leading-none text-primary-gold"
-                >
-                  {step.number}
-                </span>
-                <div>
-                  <h3 className="m-0 mb-1.5 text-lg sm:text-xl font-serif font-semibold text-brand-white">
-                    <span className="sr-only">Step {Number(step.number)}: </span>
-                    {step.title}
-                  </h3>
-                  <p className="m-0 text-sm text-gray-400 leading-relaxed">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <ol className="list-none p-0 m-0 space-y-10 max-w-xl mb-12">
+          {steps.map((step) => (
+            <li key={step.number} className="grid grid-cols-[3rem_1fr] gap-4 items-baseline">
+              <span aria-hidden="true" className="font-mono text-sm text-primary-gold">
+                {step.number}
+              </span>
+              <div>
+                <h3 className="font-serif font-normal text-2xl text-brand-white mb-2">
+                  <span className="sr-only">Step {Number(step.number)}: </span>
+                  {step.title}
+                </h3>
+                <p className="m-0 text-sm sm:text-base text-gray-300 font-light leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
 
-          <p
-            role="note"
-            aria-label="Booking and payment notice"
-            data-aos="fade-up"
-            className="mt-8 mb-0 bg-primary-gold text-dark-canvas px-5 py-4 text-sm leading-relaxed"
-          >
-            <strong className="font-bold">Please note: </strong>
-            {notice}
-          </p>
-        </div>
+        <p
+          role="note"
+          aria-label="Booking and payment notice"
+          className="m-0 text-xs text-gray-400 font-light max-w-xl leading-relaxed"
+        >
+          {notice}
+        </p>
       </div>
     </section>
   )
 }
 
 const GALLERY = [
-  { src: graduationImg, label: 'Graduation', alt: 'Navy and teal ombre graduation cake with a mortarboard topper' },
-  { src: professionImg, label: 'Profession-themed', alt: 'Three-tier cream cake decorated with a heartbeat line, nurse cap and stethoscope' },
-  { src: birthdayImg, label: 'Birthday', alt: 'Pink two-tier heart-shaped cake with buttercream roses and butterflies' },
-  { src: colourfulImg, label: 'Colourful celebration', alt: 'Yellow two-tier cake with rainbow sprinkles and piped rosettes' },
+  {
+    num: '01',
+    src: graduationImg,
+    label: 'Graduation',
+    note: 'Honours, crests & scholarly milestones sculpted to order.',
+    alt: 'Navy and teal ombre graduation cake with a mortarboard topper',
+  },
+  {
+    num: '02',
+    src: professionImg,
+    label: 'Profession-Themed',
+    note: 'Bespoke tributes tailored to vocations, emblems & careers.',
+    alt: 'Three-tier cream cake decorated with a heartbeat line, nurse cap and stethoscope',
+  },
+  {
+    num: '03',
+    src: birthdayImg,
+    label: 'Birthday',
+    note: 'Sculpted tiers & soft buttercream florals for joyful celebrations.',
+    alt: 'Pink two-tier heart-shaped cake with buttercream roses and butterflies',
+  },
+  {
+    num: '04',
+    src: colourfulImg,
+    label: 'Colourful Celebration',
+    note: 'Vibrant expressive palettes & playful artisanal accents.',
+    alt: 'Yellow two-tier cake with rainbow sprinkles and piped rosettes',
+  },
 ]
 
 export function InspirationGallery() {
   return (
     <section
       aria-labelledby="inspiration-gallery-heading"
-      className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20"
+      className="w-full bg-[#141210] py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-12"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8" data-aos="fade-up">
-        <h2
-          id="inspiration-gallery-heading"
-          className="m-0 text-2xl sm:text-3xl font-serif font-semibold text-primary-gold"
-        >
-          Styles We Can Create
-        </h2>
-        <p className="m-0 text-sm text-gray-400 max-w-md">
-          A few directions for inspiration. Your cake is designed around your own brief.
-        </p>
-      </div>
-      <ul className="list-none p-0 m-0 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-        {GALLERY.map((item, index) => (
-          <li key={item.label} data-aos="fade-up" data-aos-delay={(index % 2) * 100}>
-            <figure className="m-0">
-              <img
-                src={item.src}
-                alt={item.alt}
-                loading="lazy"
-                className="w-full aspect-[3/4] object-cover border border-white/10"
-              />
-              <figcaption className="mt-2 text-[11px] uppercase tracking-wider text-gray-400">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14 sm:mb-20">
+          <div>
+            <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+              Directions
+            </p>
+            <h2
+              id="inspiration-gallery-heading"
+              className="m-0 font-serif font-normal text-3xl sm:text-5xl text-brand-white"
+            >
+              Styles We <span className="italic text-primary-gold">Can Create</span>
+            </h2>
+          </div>
+          <p className="m-0 text-sm text-gray-400 font-light max-w-sm">
+            A few directions for inspiration. Every cake is shaped around your brief.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-16 sm:gap-y-20 items-end">
+          {GALLERY.map((item) => (
+            <a key={item.num} href="#request-form" className="group block">
+              <div className="w-full overflow-hidden mb-5">
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  loading="lazy"
+                  className="w-full h-auto block transition-transform duration-700 group-hover:scale-103"
+                />
+              </div>
+              <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-primary-gold/80 mb-1.5">
+                {item.num}
+              </p>
+              <h3 className="font-serif font-normal text-2xl text-brand-white group-hover:text-primary-gold transition-colors mb-1.5">
                 {item.label}
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
+              </h3>
+              <p className="m-0 text-sm text-gray-400 font-light">{item.note}</p>
+            </a>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }
@@ -229,7 +228,13 @@ export function InspirationGallery() {
 const SIDEBAR_STEPS = ['Event Details', 'Cake Preferences', 'Design Inspiration', 'Contact & Delivery']
 
 /** Flat progress list and running summary shown beside the form on large screens. */
-export function RequestSidebar({ currentStep, highestCompletedStep, values }) {
+export function RequestSidebar({
+  currentStep,
+  highestCompletedStep,
+  values,
+  onStepClick,
+  isSubmitting = false,
+}) {
   const rows = [
     ['Occasion', values.occasion],
     ['Date', values.eventDate],
@@ -242,64 +247,73 @@ export function RequestSidebar({ currentStep, highestCompletedStep, values }) {
   return (
     <aside
       aria-label="Request summary"
-      className="hidden lg:flex flex-col p-8 bg-[#141210] border-r border-white/10"
+      className="bg-[#181512] p-8 sm:p-10 space-y-8"
     >
-      <p className="m-0 mb-4 text-[11px] uppercase tracking-[0.2em] text-champagne-gold font-medium">
-        Progress
-      </p>
-      <ol className="list-none p-0 m-0 mb-8">
-        {SIDEBAR_STEPS.map((label, i) => {
-          const n = i + 1
-          const done = n <= highestCompletedStep && n !== currentStep
-          const active = n === currentStep
-          return (
-            <li
-              key={label}
-              aria-current={active ? 'step' : undefined}
-              className={`flex items-center gap-3 py-2.5 border-b border-white/10 text-sm ${
-                active ? 'text-brand-white font-medium' : done ? 'text-gray-300' : 'text-gray-500'
-              }`}
-            >
-              <span
-                className={`w-6 h-6 shrink-0 flex items-center justify-center text-[11px] font-mono border ${
-                  active
-                    ? 'bg-primary-gold border-primary-gold text-dark-canvas'
-                    : done
-                    ? 'border-primary-gold text-primary-gold'
-                    : 'border-white/20'
+      <div>
+        <p className="m-0 mb-4 text-[11px] font-sans uppercase tracking-[0.22em] text-champagne-gold font-medium">
+          Steps
+        </p>
+        <ol className="list-none p-0 m-0 space-y-2">
+          {SIDEBAR_STEPS.map((label, i) => {
+            const n = i + 1
+            const done = n <= highestCompletedStep && n !== currentStep
+            const active = n === currentStep
+            const isClickable = !isSubmitting && (n < currentStep || n <= highestCompletedStep + 1)
+
+            return (
+              <li key={label}>
+                <button
+                  type="button"
+                  disabled={!isClickable || !onStepClick}
+                  onClick={() => onStepClick?.(n)}
+                  aria-current={active ? 'step' : undefined}
+                  className={`w-full py-2.5 px-3.5 rounded text-left text-sm flex items-center justify-between transition-colors ${
+                    active
+                      ? 'bg-primary-gold/10 text-primary-gold font-medium'
+                      : isClickable && onStepClick
+                      ? 'text-gray-300 hover:text-brand-white hover:bg-white/5 cursor-pointer'
+                      : 'text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  <span>
+                    <span className="font-mono text-xs mr-2.5">0{n}</span>
+                    {label}
+                  </span>
+                  {done && !active && (
+                    <span aria-hidden="true" className="text-xs font-mono text-primary-gold">
+                      &#10003;
+                    </span>
+                  )}
+                  {active && <span aria-hidden="true">&rarr;</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+
+      <div className="pt-6 border-t border-white/10">
+        <p className="m-0 mb-3 text-[11px] font-sans uppercase tracking-[0.22em] text-champagne-gold font-medium">
+          Selections So Far
+        </p>
+        <dl className="m-0 space-y-2.5 text-xs">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex items-baseline justify-between gap-3">
+              <dt className="text-gray-400">{label}</dt>
+              <dd
+                className={`m-0 text-right truncate max-w-[60%] ${
+                  value ? 'text-brand-white' : 'text-gray-500'
                 }`}
               >
-                {done ? '✓' : n}
-              </span>
-              {label}
-            </li>
-          )
-        })}
-      </ol>
+                {value || '—'}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
 
-      <p className="m-0 mb-3 text-[11px] uppercase tracking-[0.2em] text-champagne-gold font-medium">
-        Your selections
-      </p>
-      <dl className="m-0 text-xs">
-        {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="flex items-baseline justify-between gap-3 py-2 border-b border-white/10"
-          >
-            <dt className="text-gray-400">{label}</dt>
-            <dd
-              className={`m-0 text-right truncate max-w-[60%] ${
-                value ? 'text-brand-white' : 'text-gray-600'
-              }`}
-            >
-              {value || '—'}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className="mt-auto pt-6 m-0 text-[11px] leading-relaxed text-gray-500">
-        This is a summary only. Your request is reviewed by our team before anything is confirmed.
+      <p className="m-0 pt-2 text-[11px] leading-relaxed text-gray-400 font-light">
+        This is a summary only. Your request is reviewed by our bakers before anything is confirmed.
       </p>
     </aside>
   )

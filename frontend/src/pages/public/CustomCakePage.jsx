@@ -488,14 +488,14 @@ export default function CustomCakePage() {
   }
 
   const inputBaseClass =
-    'w-full min-w-0 rounded-sm bg-[#141210] border px-4 py-3 text-sm text-brand-white placeholder-gray-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold'
+    'w-full min-w-0 rounded bg-[#181512] border px-4 py-3 text-sm text-brand-white placeholder-gray-500 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold'
   const getInputBorderClass = (fieldName) =>
     errors[fieldName]
       ? 'border-red-400/80 focus-visible:border-red-400'
-      : 'border-bronze/35 hover:border-bronze/60 focus-visible:border-primary-gold'
+      : 'border-white/15 hover:border-white/30 focus-visible:border-primary-gold'
 
   return (
-    <div className="w-full overflow-x-clip font-sans pb-16">
+    <div className="w-full overflow-x-clip font-sans pb-20">
       {/* SECTION A — Hero */}
       <HeroShowcase />
 
@@ -509,28 +509,18 @@ export default function CustomCakePage() {
 
       <InspirationGallery />
 
-      {/* SECTION C — Interactive Multi-Step Request Form OR Submission Confirmation */}
-      <div id="request-form" ref={formCardRef} className="scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4">
-        {!submissionResult && (
-          <div className="mb-8 sm:mb-10 max-w-2xl" data-aos="fade-up">
-            <p className="flex items-center gap-3 m-0 mb-4 text-xs uppercase tracking-[0.25em] text-champagne-gold font-medium">
-              <span aria-hidden="true" className="inline-block w-8 h-px bg-primary-gold" />
-              Request Form
-            </p>
-            <h2 className="m-0 mb-3 text-3xl sm:text-4xl font-serif font-semibold text-primary-gold">
-              Tell Us About Your Cake
-            </h2>
-            <p className="m-0 text-sm sm:text-base text-gray-300 leading-relaxed">
-              Four short steps. You can go back at any time and your answers will be kept.
-            </p>
-          </div>
-        )}
+      {/* SECTION C — Matte Salon Multi-Step Request Form OR Submission Confirmation */}
+      <div
+        id="request-form"
+        ref={formCardRef}
+        className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 sm:py-24"
+      >
         {submissionResult ? (
           /* SECTION 5 — Submission Confirmation Screen */
           <section
             aria-labelledby="confirmation-heading"
             aria-live="polite"
-            className="bg-[#1A1815] border border-primary-gold/40 rounded-sm p-6 sm:p-10 mb-8"
+            className="bg-[#181512] p-8 sm:p-12 lg:p-14 max-w-3xl mx-auto mb-8"
           >
             <div className="max-w-2xl mx-auto text-center">
               {/* Subtle Luxury Success Icon */}
@@ -703,31 +693,27 @@ export default function CustomCakePage() {
             </div>
           </section>
         ) : (
-          /* Interactive Multi-Step Form Card */
+          /* Matte Salon + Live Summary Two-Column Layout */
           <section
             aria-label="Custom Cake Multi-Step Request Form"
-            className="mb-8 overflow-hidden rounded-sm sm:rounded-sm border border-bronze/35 bg-[#1A1815] lg:grid lg:grid-cols-[300px_1fr]"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start"
           >
-            <RequestSidebar
-              currentStep={currentStep}
-              highestCompletedStep={highestCompletedStep}
-              values={formValues}
-            />
-            <div className="p-5 sm:p-8 lg:p-10 min-w-0">
-            {/* Progress Indicator Header */}
-            <div className="mb-8">
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="text-xs font-mono uppercase tracking-[0.18em] text-champagne-gold">
+            <div className="lg:col-span-7 min-w-0">
+              <div className="mb-10">
+                <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+                  Request Form
+                </p>
+                <h2 className="m-0 mb-3 font-serif font-normal text-3xl sm:text-5xl text-brand-white">
+                  Tell Us About <span className="italic text-primary-gold">Your Cake</span>
+                </h2>
+                <p className="m-0 text-sm text-gray-400 font-light">
                   Step {currentStep} of {FORM_STEPS.length} &mdash; {FORM_STEPS[currentStep - 1].label}
-                </span>
-                <span className="text-xs text-gray-400">
-                  * Required fields
-                </span>
+                </p>
               </div>
 
-              {/* Step Progress Bar & Interactive Step Pills */}
-              <nav aria-label="Form progress steps" className="lg:hidden">
-                <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 list-none p-0 m-0">
+              {/* Mobile Step Switcher */}
+              <nav aria-label="Form progress steps" className="lg:hidden mb-8">
+                <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2 list-none p-0 m-0">
                   {FORM_STEPS.map((step) => {
                     const isCurrent = step.id === currentStep
                     const isCompleted = step.id < currentStep || step.id <= highestCompletedStep
@@ -741,53 +727,32 @@ export default function CustomCakePage() {
                           onClick={() => handleStepClick(step.id)}
                           disabled={!isClickable}
                           aria-current={isCurrent ? 'step' : undefined}
-                          className={`w-full text-left p-2.5 sm:p-3 rounded-sm border transition-all flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold ${
+                          className={`w-full text-left p-2.5 rounded border transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold ${
                             isCurrent
-                              ? 'bg-[#141210] border-primary-gold text-brand-white'
+                              ? 'bg-[#181512] border-primary-gold text-brand-white'
                               : isCompleted
-                              ? 'bg-[#141210]/70 border-bronze/40 text-gray-200 hover:border-primary-gold/60 cursor-pointer'
-                              : 'bg-[#141210]/40 border-white/10 text-gray-500 cursor-not-allowed'
+                              ? 'bg-[#181512]/70 border-white/20 text-gray-200 hover:border-primary-gold/60 cursor-pointer'
+                              : 'bg-[#181512]/40 border-white/10 text-gray-500 cursor-not-allowed'
                           }`}
                         >
                           <span
-                            className={`w-6 h-6 rounded-sm text-[11px] font-mono font-semibold flex items-center justify-center shrink-0 ${
+                            className={`w-5 h-5 rounded text-[10px] font-mono font-semibold flex items-center justify-center shrink-0 ${
                               isCurrent
-                                ? 'bg-primary-gold text-dark-canvas'
+                                ? 'bg-primary-gold text-[#141210]'
                                 : isCompleted
-                                ? 'bg-bronze/30 text-gold-highlight border border-primary-gold/50'
-                                : 'bg-white/5 text-gray-500 border border-white/10'
+                                ? 'border border-primary-gold/50 text-primary-gold'
+                                : 'border border-white/15 text-gray-500'
                             }`}
                           >
-                            {isCompleted && !isCurrent ? (
-                              <svg
-                                aria-hidden="true"
-                                className="w-3.5 h-3.5 text-primary-gold"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2.5}
-                                  d="M5 13l4 4L19 7"
-                                />
-                              </svg>
-                            ) : (
-                              `0${step.id}`
-                            )}
+                            {isCompleted && !isCurrent ? '✓' : `0${step.id}`}
                           </span>
-                          <span className="truncate text-xs font-medium">
-                            <span className="hidden sm:inline">{step.label}</span>
-                            <span className="sm:hidden">{step.shortLabel}</span>
-                          </span>
+                          <span className="truncate text-xs font-medium">{step.shortLabel}</span>
                         </button>
                       </li>
                     )
                   })}
                 </ol>
               </nav>
-            </div>
 
             {/* Form Body */}
             <form onSubmit={handleSubmit} noValidate>
@@ -795,10 +760,10 @@ export default function CustomCakePage() {
               {currentStep === 1 && (
                 <div className="space-y-6">
                   <div className="border-b border-white/10 pb-4">
-                    <h2 className="text-2xl font-serif font-semibold text-primary-gold mb-1.5">
+                    <h3 className="text-2xl font-serif font-normal text-brand-white mb-1.5">
                       Step 1: Event Details
-                    </h2>
-                    <p className="text-xs sm:text-sm text-gray-400">
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-400 font-light">
                       Tell us about the occasion, celebration date, venue location, and expected guest count.
                     </p>
                   </div>
@@ -933,10 +898,10 @@ export default function CustomCakePage() {
                         return (
                           <label
                             key={option}
-                            className={`flex items-center justify-center text-center px-3 py-3 rounded-sm border text-xs font-medium cursor-pointer transition-all focus-within:ring-2 focus-within:ring-primary-gold ${
+                            className={`flex items-center justify-center text-center px-3 py-3 rounded border text-xs font-medium cursor-pointer transition-colors min-h-[44px] focus-within:ring-2 focus-within:ring-primary-gold ${
                               isSelected
-                                ? 'bg-primary-gold/15 border-primary-gold text-gold-highlight'
-                                : 'bg-[#141210] border-bronze/30 text-gray-300 hover:border-bronze/60 hover:text-brand-white'
+                                ? 'bg-primary-gold/10 border-primary-gold text-primary-gold'
+                                : 'bg-[#181512] border-white/15 text-gray-300 hover:border-primary-gold/50 hover:text-brand-white'
                             }`}
                           >
                             <input
@@ -1001,10 +966,10 @@ export default function CustomCakePage() {
               {currentStep === 2 && (
                 <div className="space-y-6">
                   <div className="border-b border-white/10 pb-4">
-                    <h2 className="text-2xl font-serif font-semibold text-primary-gold mb-1.5">
+                    <h3 className="text-2xl font-serif font-normal text-brand-white mb-1.5">
                       Step 2: Cake Preferences
-                    </h2>
-                    <p className="text-xs sm:text-sm text-gray-400">
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-400 font-light">
                       Select your preferred cake flavour, artistic style, tier structure, and any dietary requirements.
                     </p>
                   </div>
@@ -1028,10 +993,10 @@ export default function CustomCakePage() {
                         return (
                           <label
                             key={option}
-                            className={`flex items-center justify-center text-center px-3 py-3 rounded-sm border text-xs font-medium cursor-pointer transition-all focus-within:ring-2 focus-within:ring-primary-gold ${
+                            className={`flex items-center justify-center text-center px-3 py-3 rounded border text-xs font-medium cursor-pointer transition-colors min-h-[44px] focus-within:ring-2 focus-within:ring-primary-gold ${
                               isSelected
-                                ? 'bg-primary-gold/15 border-primary-gold text-gold-highlight'
-                                : 'bg-[#141210] border-bronze/30 text-gray-300 hover:border-bronze/60 hover:text-brand-white'
+                                ? 'bg-primary-gold/10 border-primary-gold text-primary-gold'
+                                : 'bg-[#181512] border-white/15 text-gray-300 hover:border-primary-gold/50 hover:text-brand-white'
                             }`}
                           >
                             <input
@@ -1080,10 +1045,10 @@ export default function CustomCakePage() {
                         return (
                           <label
                             key={option}
-                            className={`flex items-center justify-center text-center px-3 py-3 rounded-sm border text-xs font-medium cursor-pointer transition-all focus-within:ring-2 focus-within:ring-primary-gold ${
+                            className={`flex items-center justify-center text-center px-3 py-3 rounded border text-xs font-medium cursor-pointer transition-colors min-h-[44px] focus-within:ring-2 focus-within:ring-primary-gold ${
                               isSelected
-                                ? 'bg-primary-gold/15 border-primary-gold text-gold-highlight'
-                                : 'bg-[#141210] border-bronze/30 text-gray-300 hover:border-bronze/60 hover:text-brand-white'
+                                ? 'bg-primary-gold/10 border-primary-gold text-primary-gold'
+                                : 'bg-[#181512] border-white/15 text-gray-300 hover:border-primary-gold/50 hover:text-brand-white'
                             }`}
                           >
                             <input
@@ -1209,10 +1174,10 @@ export default function CustomCakePage() {
               {currentStep === 3 && (
                 <div className="space-y-6">
                   <div className="border-b border-white/10 pb-4">
-                    <h2 className="text-2xl font-serif font-semibold text-primary-gold mb-1.5">
+                    <h3 className="text-2xl font-serif font-normal text-brand-white mb-1.5">
                       Show Us Your Inspiration
-                    </h2>
-                    <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-400 font-light leading-relaxed">
                       Have a design in mind? Upload a reference image, describe your theme, or tell us about the little details that would make your cake special.
                     </p>
                   </div>
@@ -1258,12 +1223,12 @@ export default function CustomCakePage() {
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
                         aria-label="Upload reference image (PNG or JPEG up to 5 megabytes)"
-                        className={`rounded-sm border-2 border-dashed p-6 sm:p-8 text-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold ${
+                        className={`rounded border-2 border-dashed p-6 sm:p-8 text-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold ${
                           isDraggingOver
                             ? 'border-primary-gold bg-primary-gold/10'
                             : errors.referenceImage
-                            ? 'border-red-400/70 bg-[#141210]'
-                            : 'border-bronze/40 hover:border-primary-gold/70 bg-[#141210]'
+                            ? 'border-red-400/70 bg-[#181512]'
+                            : 'border-white/20 hover:border-primary-gold/60 bg-[#181512]'
                         }`}
                       >
                         <div className="w-12 h-12 rounded-sm bg-bronze/20 border border-bronze/40 flex items-center justify-center mx-auto mb-3 text-primary-gold">
@@ -1376,10 +1341,10 @@ export default function CustomCakePage() {
               {currentStep === 4 && (
                 <div className="space-y-6">
                   <div className="border-b border-white/10 pb-4">
-                    <h2 className="text-2xl font-serif font-semibold text-primary-gold mb-1.5">
+                    <h3 className="text-2xl font-serif font-normal text-brand-white mb-1.5">
                       Step 4: Contact &amp; Delivery
-                    </h2>
-                    <p className="text-xs sm:text-sm text-gray-400">
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-400 font-light">
                       Provide your contact details and let us know whether you prefer atelier collection or venue delivery.
                     </p>
                   </div>
@@ -1685,14 +1650,13 @@ export default function CustomCakePage() {
                 </div>
               )}
 
-              {/* Form Navigation Controls (Back / Continue / Submit) */}
-              <div className="mt-8 pt-6 border-t border-white/10 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="mt-10 pt-8 border-t border-white/10 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 {currentStep > 1 ? (
                   <button
                     type="button"
                     onClick={handleBack}
                     disabled={isSubmitting}
-                    className="px-5 py-3 rounded-sm bg-transparent hover:bg-white/5 text-gray-300 hover:text-gold-highlight border border-bronze/40 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold"
+                    className="px-6 py-3 rounded bg-transparent hover:bg-white/5 text-gray-300 hover:text-primary-gold border border-white/20 text-xs sm:text-sm font-medium transition-colors min-h-[44px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold"
                   >
                     &larr; Back to Step {currentStep - 1}
                   </button>
@@ -1704,7 +1668,7 @@ export default function CustomCakePage() {
                   <button
                     type="button"
                     onClick={handleContinue}
-                    className="px-6 py-3 rounded-sm bg-primary-gold hover:bg-gold-highlight text-dark-canvas font-semibold text-xs sm:text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#1A1815]"
+                    className="px-7 py-3.5 rounded bg-primary-gold hover:bg-gold-highlight text-[#141210] font-semibold text-xs sm:text-sm uppercase tracking-[0.16em] transition-colors min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#141210]"
                   >
                     Continue to {FORM_STEPS[currentStep].label} &rarr;
                   </button>
@@ -1712,13 +1676,13 @@ export default function CustomCakePage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-sm bg-primary-gold hover:bg-gold-highlight text-dark-canvas font-semibold text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#1A1815]"
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded bg-primary-gold hover:bg-gold-highlight text-[#141210] font-semibold text-xs sm:text-sm uppercase tracking-[0.16em] transition-colors min-h-[44px] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#141210]"
                   >
                     {isSubmitting ? (
                       <>
                         <svg
                           aria-hidden="true"
-                          className="w-4 h-4 animate-spin text-dark-canvas"
+                          className="w-4 h-4 animate-spin text-[#141210]"
                           fill="none"
                           viewBox="0 0 24 24"
                         >
@@ -1745,6 +1709,16 @@ export default function CustomCakePage() {
                 )}
               </div>
             </form>
+            </div>
+
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
+              <RequestSidebar
+                currentStep={currentStep}
+                highestCompletedStep={highestCompletedStep}
+                values={formValues}
+                onStepClick={handleStepClick}
+                isSubmitting={isSubmitting}
+              />
             </div>
           </section>
         )}

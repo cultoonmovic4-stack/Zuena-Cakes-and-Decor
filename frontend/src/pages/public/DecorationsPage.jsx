@@ -141,9 +141,38 @@ const portfolioStudies = [
   },
 ]
 
-const bridalChapter = portfolioStudies.filter((s) => s.chapter === 'bridal')
-const kwanjulaChapter = portfolioStudies.filter((s) => s.chapter === 'kwanjula')
-const bespokeChapter = portfolioStudies.filter((s) => s.chapter === 'bespoke')
+const CHAPTER_SECTIONS = [
+  {
+    id: 'chapter-bridal',
+    num: '01',
+    ariaLabel: 'Bridal and Reception Halls Chapter',
+    title: 'Bridal & Reception Halls',
+    line: 'Architectural stages, ceiling drapery, and candlelit tablescapes.',
+    enquireTo: '/decorations/enquire?occasion=Wedding%20Reception',
+    enquireLabel: 'Enquire Bridal',
+    studies: portfolioStudies.filter((s) => s.chapter === 'bridal').slice(0, 3),
+  },
+  {
+    id: 'chapter-kwanjula',
+    num: '02',
+    ariaLabel: 'Kwanjula and Cultural Ceremonies Chapter',
+    title: 'Kwanjula & Cultural Ceremonies',
+    line: 'Regal ceremonial stages honouring Ugandan heritage and paired cake styling.',
+    enquireTo: '/decorations/enquire?occasion=Kwanjula%20%2F%20Introduction',
+    enquireLabel: 'Enquire Kwanjula',
+    studies: portfolioStudies.filter((s) => s.chapter === 'kwanjula').slice(0, 3),
+  },
+  {
+    id: 'chapter-bespoke',
+    num: '03',
+    ariaLabel: 'Outdoor and Bespoke Installations Chapter',
+    title: 'Outdoor & Bespoke Installations',
+    line: 'Welcome monolith walkways, garden lounges, and open-air pavilions.',
+    enquireTo: '/decorations/enquire?occasion=Milestone%20Celebration',
+    enquireLabel: 'Enquire Outdoor',
+    studies: portfolioStudies.filter((s) => s.chapter === 'bespoke').slice(0, 3),
+  },
+]
 
 export default function DecorationsPage() {
   const [lightboxIndex, setLightboxIndex] = useState(null)
@@ -200,497 +229,212 @@ export default function DecorationsPage() {
   return (
     <div className="w-full bg-[#141210] text-brand-white font-sans selection:bg-primary-gold selection:text-dark-canvas overflow-x-hidden">
       {/* ===================================================================
-          1. IMMERSIVE OPENING SCENE (HERO)
-          Matches CreationsPage.jsx Concept 1 — Structured Luxury Exhibition:
-          - Left: Pre-title, monumental two-line title, short italic subtitle, 1 pill button
-          - Right: Single flagship decoration photograph in a clean frame
+          1. OPENING SCENE: THE EXHIBITION LEDGER
+          Full-bleed wisteria hall stage with balanced vertical air & chapter index
           =================================================================== */}
       <section
         aria-label="Event Styling Opening"
-        className="relative w-full min-h-[580px] lg:min-h-[660px] flex items-center bg-[#141210] border-b border-bronze/25 px-4 sm:px-6 lg:px-12 py-12 lg:py-20 overflow-hidden"
+        className="relative w-full min-h-[calc(100svh-5rem)] flex items-center bg-[#141210] px-4 sm:px-6 lg:px-12 py-16 sm:py-24 lg:py-28 overflow-hidden"
       >
+        <img
+          src={decoration7Img}
+          alt="Grand reception hall with suspended pastel wisteria ceiling installation and serpentine chandelier"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+        />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-radial from-transparent via-[#141210]/60 to-[#141210] pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#141210]/95 via-[#141210]/65 to-[#141210]/90 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#141210]/70 via-transparent to-[#141210] pointer-events-none"
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* Left Column: Monumental Editorial Typography */}
-          <div className="lg:col-span-6 flex flex-col justify-center text-left">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-primary-gold font-semibold">
-                The Scenic Portfolio
-              </span>
-              <span className="w-12 h-[1px] bg-primary-gold/60" />
-            </div>
-
-            <h1 className="font-serif font-normal text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#F7EBD9] leading-[1.02] tracking-tight mb-4 sm:mb-6">
-              Event <br />
-              <span className="italic text-primary-gold font-normal">Decorations</span>
-            </h1>
-
-            <p className="font-serif italic text-lg sm:text-2xl md:text-3xl text-gray-300/90 leading-relaxed max-w-lg mb-8 sm:mb-10 font-light">
-              Atmospheres thoughtfully composed for meaningful celebrations.
+        <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Column: Monumental Typography & Actions */}
+          <div className="lg:col-span-7 flex flex-col justify-center text-left">
+            <p className="text-xs font-sans uppercase tracking-[0.28em] text-primary-gold mb-4">
+              The Scenic Portfolio
             </p>
 
-            <div>
+            <h1 className="font-serif font-normal text-4xl sm:text-6xl lg:text-7xl text-brand-white leading-[1.06] tracking-tight mb-6">
+              Event <span className="italic text-primary-gold font-normal">Decorations</span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-gray-200 font-light leading-relaxed max-w-lg mb-9">
+              Atmospheres thoughtfully composed for meaningful celebrations&mdash;from grand reception stages to intimate ceremonies.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
               <a
                 href="#styling-chapters"
                 onClick={(e) => {
                   e.preventDefault()
                   document.getElementById('styling-chapters')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full border border-primary-gold/70 text-champagne-gold hover:text-[#141210] hover:bg-primary-gold text-xs sm:text-sm font-sans font-semibold tracking-wider uppercase transition-all duration-300 shadow-lg cursor-pointer"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-[0.16em] uppercase transition-colors duration-200 min-h-[44px] cursor-pointer group"
               >
-                <span>Explore Our Lookbook</span>
-                <span aria-hidden="true">&darr;</span>
+                <span>Explore Lookbook</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-y-0.5">
+                  &darr;
+                </span>
               </a>
+
+              <Link
+                to="/decorations/enquire"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded border border-primary-gold/55 text-champagne-gold hover:bg-primary-gold/10 hover:border-primary-gold text-xs sm:text-sm font-sans font-medium tracking-[0.14em] uppercase transition-colors duration-200 min-h-[44px]"
+              >
+                Request Consultation
+              </Link>
             </div>
           </div>
 
-          {/* Right Column: Single Flagship Stage & Ballroom Photograph */}
-          <div className="lg:col-span-6 relative flex items-center justify-center">
-            <div
-              onClick={() => openLightbox('decoration-7')}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  openLightbox('decoration-7')
-                }
-              }}
-              aria-label="Inspect Wisteria Cloud & Chandelier Hall"
-              className="relative w-full max-w-md lg:max-w-none aspect-4/5 sm:aspect-1/1 lg:aspect-4/5 rounded-lg overflow-hidden shadow-2xl border border-bronze/35 bg-[#181512] cursor-pointer group"
-            >
-              <img
-                src={decoration7Img}
-                alt="Grand reception hall with suspended pastel wisteria ceiling installation and serpentine LED chandelier"
-                className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-700 ease-out"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#141210]/45 via-transparent to-transparent pointer-events-none"
-              />
-            </div>
+          {/* Right Column: Quiet Styling Chapters Index */}
+          <div className="lg:col-span-5 lg:justify-self-end w-full max-w-sm lg:pl-8 lg:border-l lg:border-primary-gold/25">
+            <p className="text-[11px] font-sans uppercase tracking-[0.26em] text-champagne-gold mb-5">
+              Styling Chapters
+            </p>
+            <ul className="space-y-4">
+              {[
+                { num: '01', label: 'Bridal & Reception Halls', target: 'chapter-bridal' },
+                { num: '02', label: 'Kwanjula & Cultural Ceremonies', target: 'chapter-kwanjula' },
+                { num: '03', label: 'Outdoor & Bespoke Installations', target: 'chapter-bespoke' },
+              ].map((ch) => (
+                <li key={ch.num}>
+                  <a
+                    href={`#${ch.target}`}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById(ch.target)?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="flex items-baseline justify-between gap-4 text-sm font-sans text-gray-200 hover:text-primary-gold transition-colors group"
+                  >
+                    <span>
+                      <span className="text-xs font-mono text-primary-gold/75 mr-3">
+                        {ch.num}
+                      </span>
+                      {ch.label}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-primary-gold/70 transition-transform duration-200 group-hover:translate-x-1"
+                    >
+                      &rarr;
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          2. MAIN EXHIBITION BODY: THE 3 STYLING CHAPTERS + BESPOKE SPLIT CTA
-          Matches CreationsPage.jsx chapter structure:
-          - Chapter 1: Bridal & Reception Halls
-          - Chapter 2: Kwanjula & Cultural Ceremonies
-          - Chapter 3: Outdoor & Bespoke Installations
-          - Chapter 4: Bespoke Styling Commissions (Editorial Split without photos)
+          2. MAIN EXHIBITION BODY: THE 3 STYLING CHAPTERS (OPEN TRIPTYCH RUNWAY)
           =================================================================== */}
-      <main id="styling-chapters" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
-        <div className="space-y-16 lg:space-y-24">
-          {/* ---------------------------------------------------------------
-              CHAPTER 1: BRIDAL & RECEPTION HALLS
-              - Left (3 cols): Editorial Header & Single Consultation Pill
-              - Center (5 cols): Featured Bridal Stage
-              - Right (4 cols): 2 Supporting Setups Stacked
-              --------------------------------------------------------------- */}
-          <section id="chapter-bridal" aria-label="Bridal and Reception Halls Chapter" className="scroll-mt-24">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* Left Column */}
-              <div className="lg:col-span-3 flex flex-col justify-center">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-primary-gold font-semibold block mb-2">
-                  Bridal Collection &mdash;
-                </span>
-                <h2 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-[#F7EBD9] leading-[1.08] mb-3">
-                  Bridal &amp; <br />
-                  <span className="italic text-primary-gold">Reception Halls</span>
-                </h2>
-                <p className="font-serif italic text-sm sm:text-base text-gray-300/85 leading-relaxed mb-5 font-light">
-                  Architectural stages, ceiling drapery, and candlelit tablescapes.
+      <main id="styling-chapters" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-20 sm:py-28 lg:py-32">
+        <div className="space-y-24 sm:space-y-32 lg:space-y-36">
+          {CHAPTER_SECTIONS.map((chapter) => (
+            <section
+              key={chapter.id}
+              id={chapter.id}
+              aria-label={chapter.ariaLabel}
+              className="scroll-mt-24"
+            >
+              <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-20">
+                <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+                  Chapter {chapter.num}
                 </p>
-                <div className="mb-5">
-                  <Link
-                    to="/decorations/enquire?occasion=Wedding%20Reception"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary-gold/70 bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-dark-canvas text-xs font-sans font-semibold tracking-wider uppercase transition-all duration-300 shadow-md group/btn"
-                  >
-                    <span>Enquire Bridal</span>
-                    <span aria-hidden="true" className="transform group-hover/btn:translate-x-1 transition-transform">&rarr;</span>
-                  </Link>
-                </div>
-                <div className="w-12 h-[1px] bg-primary-gold/40" />
-              </div>
-
-              {/* Center Column: Featured Setup */}
-              <div className="lg:col-span-5">
-                <div
-                  onClick={() => openLightbox(bridalChapter[0].id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      openLightbox(bridalChapter[0].id)
-                    }
-                  }}
-                  aria-label={`Preview ${bridalChapter[0].title}`}
-                  className="group relative bg-[#181512] border border-bronze/35 hover:border-primary-gold/70 rounded-lg overflow-hidden transition-all duration-300 shadow-2xl cursor-pointer"
-                >
-                  <div className="relative w-full aspect-4/3 sm:aspect-16/11 overflow-hidden bg-[#141210]">
-                    <img
-                      src={bridalChapter[0].image}
-                      alt={bridalChapter[0].alt}
-                      className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-700 ease-out"
-                    />
-                  </div>
-
-                  <div className="p-5 sm:p-6">
-                    <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                      <span>{bridalChapter[0].categoryTag}</span>
-                      <span className="font-mono">{bridalChapter[0].venueType}</span>
-                    </div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-brand-white group-hover:text-primary-gold transition-colors leading-snug">
-                      {bridalChapter[0].title}
-                    </h3>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: 2 Supporting Bridal Works Stacked */}
-              <div className="lg:col-span-4 flex flex-col gap-6">
-                {bridalChapter.slice(1, 3).map((study) => (
-                  <div
-                    key={study.id}
-                    onClick={() => openLightbox(study.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        openLightbox(study.id)
-                      }
-                    }}
-                    aria-label={`Preview ${study.title}`}
-                    className="group flex flex-col sm:flex-row lg:flex-row items-center gap-4 p-3.5 bg-[#181512] border border-bronze/30 hover:border-primary-gold/60 rounded-lg transition-all shadow-md cursor-pointer"
-                  >
-                    <div className="relative w-full sm:w-32 lg:w-36 aspect-square rounded overflow-hidden shrink-0 bg-[#141210]">
-                      <img
-                        src={study.image}
-                        alt={study.alt}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-
-                    <div className="flex-1 w-full">
-                      <span className="block text-[10px] font-mono uppercase tracking-wider text-primary-gold mb-1">
-                        {study.categoryTag}
-                      </span>
-                      <h4 className="font-serif font-semibold text-sm sm:text-base text-brand-white group-hover:text-primary-gold transition-colors leading-snug mb-1">
-                        {study.title}
-                      </h4>
-                      <span className="block text-[11px] text-gray-400 font-sans">
-                        {study.venueType}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* ---------------------------------------------------------------
-              CHAPTER 2: KWANJULA & CULTURAL CEREMONIES
-              Inverted Asymmetric Composition (Matches CreationsPage Chapter 2):
-              - Left (5 cols): Featured Kwanjula Stage
-              - Center (3 cols): Editorial Header
-              - Right (4 cols): 2 Supporting Cultural Setups Stacked
-              --------------------------------------------------------------- */}
-          <section id="chapter-kwanjula" aria-label="Kwanjula and Cultural Ceremonies Chapter" className="scroll-mt-24">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* Left Column: Prominent Featured Kwanjula Stage */}
-              <div className="lg:col-span-5 order-2 lg:order-1">
-                <div
-                  onClick={() => openLightbox(kwanjulaChapter[0].id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      openLightbox(kwanjulaChapter[0].id)
-                    }
-                  }}
-                  aria-label={`Preview ${kwanjulaChapter[0].title}`}
-                  className="group relative bg-[#181512] border border-bronze/35 hover:border-primary-gold/70 rounded-lg overflow-hidden transition-all duration-300 shadow-2xl cursor-pointer"
-                >
-                  <div className="relative w-full aspect-4/5 overflow-hidden bg-[#141210]">
-                    <img
-                      src={kwanjulaChapter[0].image}
-                      alt={kwanjulaChapter[0].alt}
-                      className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-700 ease-out"
-                    />
-                  </div>
-
-                  <div className="p-5 sm:p-6">
-                    <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                      <span>{kwanjulaChapter[0].categoryTag}</span>
-                      <span className="font-mono">{kwanjulaChapter[0].venueType}</span>
-                    </div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-brand-white group-hover:text-primary-gold transition-colors leading-snug">
-                      {kwanjulaChapter[0].title}
-                    </h3>
-                  </div>
-                </div>
-              </div>
-
-              {/* Center Column: Editorial Introduction */}
-              <div className="lg:col-span-3 flex flex-col justify-center order-1 lg:order-2">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-primary-gold font-semibold block mb-2">
-                  Kwanjula Collection &mdash;
-                </span>
-                <h2 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-[#F7EBD9] leading-[1.08] mb-3">
-                  Kwanjula <br />
-                  <span className="italic text-primary-gold">&amp; Cultural</span>
+                <h2 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white mb-4">
+                  {chapter.title}
                 </h2>
-                <p className="font-serif italic text-sm sm:text-base text-gray-300/85 leading-relaxed mb-5 font-light">
-                  Regal ceremonial stages honoring Ugandan heritage and paired cake styling.
+                <p className="text-sm sm:text-base text-gray-300 font-light mb-8">
+                  {chapter.line}
                 </p>
-                <div className="mb-5">
-                  <Link
-                    to="/decorations/enquire?occasion=Kwanjula%20%2F%20Introduction"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary-gold/70 bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-dark-canvas text-xs font-sans font-semibold tracking-wider uppercase transition-all duration-300 shadow-md group/btn"
-                  >
-                    <span>Enquire Kwanjula</span>
-                    <span aria-hidden="true" className="transform group-hover/btn:translate-x-1 transition-transform">&rarr;</span>
-                  </Link>
-                </div>
-                <div className="w-12 h-[1px] bg-primary-gold/40" />
-              </div>
-
-              {/* Right Column: 2 Supporting Kwanjula Works Stacked */}
-              <div className="lg:col-span-4 flex flex-col gap-6 order-3">
-                {kwanjulaChapter.slice(1, 3).map((study) => (
-                  <div
-                    key={study.id}
-                    onClick={() => openLightbox(study.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        openLightbox(study.id)
-                      }
-                    }}
-                    aria-label={`Preview ${study.title}`}
-                    className="group flex flex-col sm:flex-row lg:flex-row items-center gap-4 p-3.5 bg-[#181512] border border-bronze/30 hover:border-primary-gold/60 rounded-lg transition-all shadow-md cursor-pointer"
-                  >
-                    <div className="relative w-full sm:w-32 lg:w-36 aspect-square rounded overflow-hidden shrink-0 bg-[#141210]">
-                      <img
-                        src={study.image}
-                        alt={study.alt}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-
-                    <div className="flex-1 w-full">
-                      <span className="block text-[10px] font-mono uppercase tracking-wider text-primary-gold mb-1">
-                        {study.categoryTag}
-                      </span>
-                      <h4 className="font-serif font-semibold text-sm sm:text-base text-brand-white group-hover:text-primary-gold transition-colors leading-snug mb-1">
-                        {study.title}
-                      </h4>
-                      <span className="block text-[11px] text-gray-400 font-sans">
-                        {study.venueType}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* ---------------------------------------------------------------
-              CHAPTER 3: OUTDOOR & BESPOKE INSTALLATIONS
-              - Left (3 cols): Editorial Header
-              - Center (5 cols): Featured Welcome Monolith Installation
-              - Right (4 cols): 2 Supporting Outdoor Pavilions Stacked
-              --------------------------------------------------------------- */}
-          <section id="chapter-bespoke" aria-label="Outdoor and Bespoke Installations Chapter" className="scroll-mt-24">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* Left Column */}
-              <div className="lg:col-span-3 flex flex-col justify-center">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-primary-gold font-semibold block mb-2">
-                  Outdoor Collection &mdash;
-                </span>
-                <h2 className="font-serif font-normal text-3xl sm:text-4xl lg:text-5xl text-[#F7EBD9] leading-[1.08] mb-3">
-                  Outdoor &amp; <br />
-                  <span className="italic text-primary-gold">Installations</span>
-                </h2>
-                <p className="font-serif italic text-sm sm:text-base text-gray-300/85 leading-relaxed mb-5 font-light">
-                  Welcome monolith walkways, garden lounges, and open-air pavilions.
-                </p>
-                <div className="mb-5">
-                  <Link
-                    to="/decorations/enquire?occasion=Milestone%20Celebration"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary-gold/70 bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-dark-canvas text-xs font-sans font-semibold tracking-wider uppercase transition-all duration-300 shadow-md group/btn"
-                  >
-                    <span>Enquire Outdoor</span>
-                    <span aria-hidden="true" className="transform group-hover/btn:translate-x-1 transition-transform">&rarr;</span>
-                  </Link>
-                </div>
-                <div className="w-12 h-[1px] bg-primary-gold/40" />
-              </div>
-
-              {/* Center Column */}
-              <div className="lg:col-span-5">
-                <div
-                  onClick={() => openLightbox(bespokeChapter[0].id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      openLightbox(bespokeChapter[0].id)
-                    }
-                  }}
-                  aria-label={`Preview ${bespokeChapter[0].title}`}
-                  className="group relative bg-[#181512] border border-bronze/35 hover:border-primary-gold/70 rounded-lg overflow-hidden transition-all duration-300 shadow-2xl cursor-pointer"
+                <Link
+                  to={chapter.enquireTo}
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded border border-primary-gold/55 text-champagne-gold hover:bg-primary-gold hover:text-[#141210] text-xs font-sans font-medium uppercase tracking-[0.16em] transition-colors min-h-[44px] group"
                 >
-                  <div className="relative w-full aspect-4/3 sm:aspect-16/11 overflow-hidden bg-[#141210]">
-                    <img
-                      src={bespokeChapter[0].image}
-                      alt={bespokeChapter[0].alt}
-                      className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-700 ease-out"
-                    />
-                  </div>
-
-                  <div className="p-5 sm:p-6">
-                    <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                      <span>{bespokeChapter[0].categoryTag}</span>
-                      <span className="font-mono">{bespokeChapter[0].venueType}</span>
-                    </div>
-                    <h3 className="font-serif text-xl sm:text-2xl text-brand-white group-hover:text-primary-gold transition-colors leading-snug">
-                      {bespokeChapter[0].title}
-                    </h3>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column */}
-              <div className="lg:col-span-4 flex flex-col gap-6">
-                {bespokeChapter.slice(1, 3).map((study) => (
-                  <div
-                    key={study.id}
-                    onClick={() => openLightbox(study.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        openLightbox(study.id)
-                      }
-                    }}
-                    aria-label={`Preview ${study.title}`}
-                    className="group flex flex-col sm:flex-row lg:flex-row items-center gap-4 p-3.5 bg-[#181512] border border-bronze/30 hover:border-primary-gold/60 rounded-lg transition-all shadow-md cursor-pointer"
-                  >
-                    <div className="relative w-full sm:w-32 lg:w-36 aspect-square rounded overflow-hidden shrink-0 bg-[#141210]">
-                      <img
-                        src={study.image}
-                        alt={study.alt}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-
-                    <div className="flex-1 w-full">
-                      <span className="block text-[10px] font-mono uppercase tracking-wider text-primary-gold mb-1">
-                        {study.categoryTag}
-                      </span>
-                      <h4 className="font-serif font-semibold text-sm sm:text-base text-brand-white group-hover:text-primary-gold transition-colors leading-snug mb-1">
-                        {study.title}
-                      </h4>
-                      <span className="block text-[11px] text-gray-400 font-sans">
-                        {study.venueType}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* ---------------------------------------------------------------
-              CHAPTER 4: BESPOKE STYLING COMMISSIONS
-              Exact Editorial Split Composition from CreationsPage.jsx Chapter 5
-              (Text-led editorial CTA with vertical gold rule — zero extra photos)
-              --------------------------------------------------------------- */}
-          <section
-            id="chapter-bespoke-consultation"
-            aria-label="Bespoke Styling Consultation"
-            className="scroll-mt-24 py-12 lg:py-20"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-stretch">
-              {/* Left Zone — Typographic Identity */}
-              <div className="lg:col-span-5 flex flex-col justify-center">
-                <div className="flex items-center gap-3 mb-4 sm:mb-6">
-                  <span className="font-mono text-xs uppercase tracking-[0.28em] text-primary-gold font-semibold">
-                    Bespoke Commissions
+                  <span>{chapter.enquireLabel}</span>
+                  <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                    &rarr;
                   </span>
-                  <span aria-hidden="true" className="w-12 sm:w-16 h-[1px] bg-primary-gold/40" />
-                </div>
-
-                <h2 className="font-serif font-normal text-5xl sm:text-6xl lg:text-7xl xl:text-8xl leading-[0.95] tracking-tight">
-                  <span className="block text-[#F7EBD9]">Custom</span>
-                  <span className="block italic text-primary-gold mt-1 sm:mt-2">Styling</span>
-                </h2>
-
-                <div aria-hidden="true" className="flex items-center gap-3 mt-6 sm:mt-8 max-w-xs">
-                  <span className="flex-1 h-[1px] bg-primary-gold/35" />
-                  <span className="text-primary-gold text-xs leading-none">✦</span>
-                  <span className="flex-1 h-[1px] bg-primary-gold/35" />
-                </div>
+                </Link>
               </div>
 
-              {/* Vertical Rule Divider — Desktop */}
-              <div
-                aria-hidden="true"
-                className="hidden lg:flex lg:col-span-2 flex-col items-center justify-center self-stretch py-4 px-4"
-              >
-                <div className="w-[1px] flex-1 bg-primary-gold/30" />
-                <span className="my-4 text-primary-gold text-xs leading-none">✦</span>
-                <div className="w-[1px] flex-1 bg-primary-gold/30" />
-              </div>
-
-              {/* Mobile Separator */}
-              <div
-                aria-hidden="true"
-                className="lg:hidden flex items-center justify-center gap-3 my-2 sm:my-4"
-              >
-                <span className="w-16 sm:w-24 h-[1px] bg-primary-gold/30" />
-                <span className="text-primary-gold text-xs leading-none">✦</span>
-                <span className="w-16 sm:w-24 h-[1px] bg-primary-gold/30" />
-              </div>
-
-              {/* Right Zone — Invitation */}
-              <div className="lg:col-span-5 flex flex-col justify-center lg:pl-6">
-                <p className="font-serif italic text-xl sm:text-2xl lg:text-[1.85rem] text-[#F7EBD9] leading-[1.3] mb-5 font-normal">
-                  Every venue is unique, and we love styling spaces that reflect your personal story.
-                </p>
-
-                <p className="font-sans text-xs sm:text-sm lg:text-base text-gray-300/85 leading-relaxed max-w-xl mb-8 font-light">
-                  Share your event date, venue location, and preferred colour palette, and our styling team will review calendar availability and prepare a tailored proposal for your celebration.
-                </p>
-
-                <div>
-                  <Link
-                    to="/decorations/enquire"
-                    className="inline-flex items-center gap-2.5 px-8 sm:px-10 py-4 rounded-full bg-primary-gold text-dark-canvas hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-[0.2em] uppercase transition-all duration-300 shadow-md hover:shadow-xl cursor-pointer"
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 items-end">
+                {chapter.studies.map((study) => (
+                  <button
+                    key={study.id}
+                    type="button"
+                    onClick={() => openLightbox(study.id)}
+                    aria-label={`Inspect ${study.title}`}
+                    className="group block text-left w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold"
                   >
-                    <span>Request a Consultation</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </Link>
-                </div>
+                    <div className="w-full overflow-hidden bg-[#181512] mb-4">
+                      <img
+                        src={study.image}
+                        alt={study.alt}
+                        loading="lazy"
+                        className="w-full h-auto block transition-transform duration-700 group-hover:scale-103"
+                      />
+                    </div>
+                    <h3 className="font-serif font-normal text-xl text-brand-white group-hover:text-primary-gold transition-colors">
+                      {study.title}
+                    </h3>
+                    <p className="text-xs font-sans text-gray-400 mt-1">{study.venueType}</p>
+                  </button>
+                ))}
               </div>
-            </div>
-          </section>
+            </section>
+          ))}
         </div>
       </main>
+
+      {/* ===================================================================
+          CHAPTER 4: THE CENTERED VENUE HORIZON (BESPOKE CONSULTATION)
+          Symmetric closing axis with subtle candlelit lakeside veil
+          =================================================================== */}
+      <section
+        id="chapter-bespoke-consultation"
+        aria-label="Bespoke Styling Consultation"
+        className="scroll-mt-24 relative w-full bg-[#141210] py-24 sm:py-32 lg:py-40 px-4 sm:px-6 overflow-hidden"
+      >
+        <img
+          src={decoration8Img}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-20"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#141210] via-[#141210]/70 to-[#141210] pointer-events-none"
+        />
+
+        <div className="relative z-10 max-w-2xl mx-auto text-center">
+          <p className="text-xs font-sans uppercase tracking-[0.28em] text-champagne-gold mb-4">
+            Bespoke Commissions
+          </p>
+          <h2 className="font-serif font-normal text-4xl sm:text-6xl lg:text-7xl text-brand-white leading-[1.05] mb-6">
+            Custom <span className="italic text-primary-gold">Styling</span>
+          </h2>
+          <p className="text-base sm:text-lg text-gray-300 font-light leading-relaxed mb-10">
+            Share your date, venue, and preferred palette&mdash;we will review availability and craft a tailored scenic proposal.
+          </p>
+          <Link
+            to="/decorations/enquire"
+            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-[0.16em] uppercase transition-colors duration-200 min-h-[44px] group"
+          >
+            <span>Request a Consultation</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-1"
+            >
+              &rarr;
+            </span>
+          </Link>
+        </div>
+      </section>
 
       {/* ===================================================================
           3. FULL-SCREEN LIGHTBOX VIEWER
@@ -722,7 +466,7 @@ export default function DecorationsPage() {
               <button
                 type="button"
                 onClick={() => setIsZoomed((z) => !z)}
-                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-sans text-gray-200 cursor-pointer transition-colors"
+                className="px-3.5 py-2 rounded bg-white/10 hover:bg-white/20 text-xs font-sans text-gray-200 cursor-pointer transition-colors min-h-[36px]"
               >
                 {isZoomed ? 'Reset Zoom' : 'Zoom +'}
               </button>
@@ -730,7 +474,7 @@ export default function DecorationsPage() {
                 type="button"
                 onClick={closeLightbox}
                 aria-label="Close full-screen viewer"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-primary-gold text-brand-white hover:text-[#141210] flex items-center justify-center text-lg transition-colors cursor-pointer"
+                className="w-9 h-9 rounded bg-white/10 hover:bg-primary-gold text-brand-white hover:text-[#141210] flex items-center justify-center text-lg transition-colors cursor-pointer"
               >
                 &times;
               </button>
@@ -749,7 +493,7 @@ export default function DecorationsPage() {
                 showPrevImage()
               }}
               aria-label="Previous image"
-              className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-dark-canvas border border-primary-gold/50 flex items-center justify-center shadow-2xl transition-colors cursor-pointer"
+              className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 rounded bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-[#141210] border border-primary-gold/50 flex items-center justify-center transition-colors cursor-pointer"
             >
               &#8592;
             </button>
@@ -761,7 +505,7 @@ export default function DecorationsPage() {
                 e.stopPropagation()
                 setIsZoomed((z) => !z)
               }}
-              className={`transition-transform duration-300 rounded-xs shadow-[0_20px_70px_rgba(0,0,0,0.9)] ${
+              className={`transition-transform duration-300 ${
                 isZoomed
                   ? 'max-w-none w-[135vw] sm:w-[115vw] max-h-none cursor-zoom-out'
                   : 'max-h-[72vh] sm:max-h-[76vh] max-w-[92vw] sm:max-w-[82vw] w-auto h-auto object-contain cursor-zoom-in'
@@ -775,7 +519,7 @@ export default function DecorationsPage() {
                 showNextImage()
               }}
               aria-label="Next image"
-              className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-dark-canvas border border-primary-gold/50 flex items-center justify-center shadow-2xl transition-colors cursor-pointer"
+              className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 rounded bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-[#141210] border border-primary-gold/50 flex items-center justify-center transition-colors cursor-pointer"
             >
               &#8594;
             </button>

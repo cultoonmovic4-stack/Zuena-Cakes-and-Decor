@@ -1,23 +1,25 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link } from 'react-router'
 import { useCart } from '../../context/useCart.js'
 import { createOrder } from '../../admin/orders/ordersService.js'
+import { getLocalDateString, loadJQueryValidator } from '../../utils/jqueryValidation.js'
+
+function formatUGX(amount) {
+  return `UGX ${amount.toLocaleString()}`
+}
 
 export default function CartPage() {
   const {
     items,
-    removeItem: removeCartItem,
-    resetItems,
+    removeItem,
+    updateQuantity,
     clearCart,
     totalCount,
     totalUGX,
     totalFormatted,
   } = useCart()
 
-  const [selectedId, setSelectedId] = useState(null)
-  const [hoveredId, setHoveredId] = useState(null)
-
-  // Order Submission State
+  // Order Review Modal & Submission State
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submittedOrder, setSubmittedOrder] = useState(null)
@@ -32,27 +34,19 @@ export default function CartPage() {
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [orderNotes, setOrderNotes] = useState('')
 
-  const removeItem = (id, e) => {
-    e.stopPropagation()
-    removeCartItem(id)
-  }
+  const formRef = useRef(null)
+  const validatorRef = useRef(null)
+  const submitCallbackRef = useRef(null)
+  const todayStr = getLocalDateString()
 
-  // Quick fill helper for effortless development & preview testing
-  const handleFillDemoData = () => {
-    setCustomerName('Brenda Namubiru')
-    setCustomerPhone('+256 701 452 891')
-    setCustomerEmail('b.namubiru@gmail.com')
-    setOccasion('Wedding Reception')
-    setEventDate('2026-11-28')
-    setDeliveryAddress('Munyonyo Commonwealth Resort, Victoria Ballroom, Kampala')
-    setOrderNotes('Please coordinate delivery timing with venue manager.')
-    setFormError('')
-  }
+  const closeModal = useCallback(() => {
+    if (!isSubmitting) {
+      setIsReviewModalOpen(false)
+      setFormError('')
+    }
+  }, [isSubmitting])
 
-  // Handle final submission of order into admin orders store
-  const handleSubmitOrder = async (e) => {
-    e.preventDefault()
-
+  const submitOrderToAtelier = useCallback(async () => {
     const name = customerName.trim()
     const phone = customerPhone.trim()
 
@@ -93,91 +87,210 @@ export default function CartPage() {
     } finally {
       setIsSubmitting(false)
     }
+  }, [
+    clearCart,
+    customerEmail,
+    customerName,
+    customerPhone,
+    deliveryAddress,
+    eventDate,
+    items,
+    occasion,
+    orderNotes,
+    totalUGX,
+  ])
+
+  useEffect(() => {
+    submitCallbackRef.current = submitOrderToAtelier
+  }, [submitOrderToAtelier])
+
+  // Escape & body scroll lock for review modal
+  useEffect(() => {
+    if (!isReviewModalOpen) return undefined
+
+    const originalOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') closeModal()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = originalOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isReviewModalOpen, closeModal])
+
+  // Attach jQuery Validation when the order review modal mounts
+  useEffect(() => {
+    if (!isReviewModalOpen) return undefined
+
+    let isMounted = true
+
+    loadJQueryValidator().then(($) => {
+      if (!isMounted || !formRef.current) return
+
+      const validator = $(formRef.current).validate({
+        errorElement: 'p',
+        errorClass: 'jq-error text-xs font-sans text-red-300 mt-1.5',
+        validClass: 'jq-valid',
+        rules: {
+          customerName: {
+            required: true,
+            minlength: 2,
+            maxlength: 100,
+            normalizer: (value) => value.trim(),
+          },
+          customerPhone: {
+            required: true,
+            ugPhone: true,
+            normalizer: (value) => value.trim(),
+          },
+          customerEmail: {
+            email: true,
+            normalizer: (value) => value.trim(),
+          },
+          occasion: {
+            maxlength: 120,
+          },
+          eventDate: {
+            notPastDate: true,
+          },
+          deliveryAddress: {
+            maxlength: 200,
+          },
+          orderNotes: {
+            maxlength: 1000,
+          },
+        },
+        messages: {
+          customerName: {
+            required: 'Please enter your full name.',
+            minlength: 'Name should be at least 2 characters.',
+          },
+          customerPhone: {
+            required: 'Please enter a telephone or WhatsApp number.',
+          },
+          customerEmail: {
+            email: 'Please enter a valid email address.',
+          },
+        },
+        highlight(element) {
+          $(element)
+            .addClass('border-red-400/70')
+            .removeClass('border-white/15 focus:border-primary-gold')
+        },
+        unhighlight(element) {
+          $(element)
+            .removeClass('border-red-400/70')
+            .addClass('border-white/15 focus:border-primary-gold')
+        },
+        errorPlacement(error, element) {
+          error.insertAfter(element)
+        },
+        invalidHandler(_event, currentValidator) {
+          const count = currentValidator.numberOfInvalids()
+          setFormError(
+            count === 1
+              ? 'Please complete the highlighted field before confirming.'
+              : `Please review the ${count} highlighted fields before confirming.`
+          )
+        },
+        submitHandler(_form, event) {
+          event?.preventDefault()
+          submitCallbackRef.current?.()
+        },
+      })
+
+      validatorRef.current = validator
+    })
+
+    return () => {
+      isMounted = false
+      if (validatorRef.current) {
+        validatorRef.current.destroy()
+        validatorRef.current = null
+      }
+    }
+  }, [isReviewModalOpen])
+
+  const handleFieldInput = (setter, event) => {
+    setter(event.target.value)
+    setFormError('')
+    if (validatorRef.current && event.target.getAttribute('aria-invalid') === 'true') {
+      validatorRef.current.element(event.target)
+    }
   }
 
-  // Active cake being previewed in the hero frame
-  const activeId = hoveredId || selectedId
-  const activeItem = items.find((item) => item.id === activeId) || items[0]
-
   return (
-    <div className="min-h-[80vh] w-full bg-[#141210] text-brand-white font-sans py-8 sm:py-14 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-      <div className="w-full max-w-5xl">
+    <div className="w-full min-h-[80vh] bg-[#141210] text-brand-white font-sans py-16 sm:py-24 px-4 sm:px-6 lg:px-12">
+      <div className="max-w-7xl mx-auto">
         {submittedOrder ? (
           /* ===================================================================
-             ORDER CONFIRMATION STATE (Sent directly to Admin Orders Store)
+             ORDER CONFIRMATION PLINTH
              =================================================================== */
-          <div className="border border-[#4A3828] bg-[#141210] rounded-xl p-8 sm:p-12 shadow-2xl max-w-2xl mx-auto text-center animate-fadeIn">
-            <div className="w-14 h-14 rounded-full bg-primary-gold/15 border border-primary-gold/40 text-primary-gold flex items-center justify-center mx-auto mb-5 shadow-lg">
-              <svg aria-hidden="true" className="w-7 h-7 text-primary-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-
-            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-primary-gold block mb-2 font-semibold">
+          <div className="bg-[#181512] border-l-2 border-primary-gold p-8 sm:p-12 lg:p-14 max-w-2xl mx-auto">
+            <p className="text-[11px] font-mono uppercase tracking-[0.24em] text-primary-gold mb-3">
               Celebration Request Received
-            </span>
-
-            <h1 className="text-2xl sm:text-3xl font-serif font-normal text-brand-white mb-2">
-              Order Request Submitted!
+            </p>
+            <h1 className="font-serif font-normal text-3xl sm:text-4xl text-brand-white leading-tight mb-4">
+              Thank You, <span className="italic text-primary-gold">{submittedOrder.customer?.name}</span>.
             </h1>
-
-            <p className="text-xs sm:text-sm text-gray-300 max-w-md mx-auto leading-relaxed mb-6 font-sans">
-              Thank you, <strong className="text-champagne-gold">{submittedOrder.customer?.name}</strong>. Your cake request has been recorded in our system. Our team will review your specifications and contact you on <strong className="text-champagne-gold">{submittedOrder.customer?.phone}</strong> to confirm details.
+            <p className="text-sm text-gray-300 font-light leading-relaxed mb-8">
+              Your cake request has been recorded for atelier review. Our Kampala team will confirm calendar availability and reach you on{' '}
+              <strong className="text-champagne-gold font-medium">{submittedOrder.customer?.phone}</strong>.
             </p>
 
-            {/* Order Summary Snapshot */}
-            <div className="bg-[#1B1815] border border-bronze/30 rounded-lg p-5 my-6 text-left space-y-3 font-sans text-xs">
-              <div className="flex justify-between items-center pb-3 border-b border-bronze/20">
-                <span className="text-gray-400 font-mono uppercase tracking-wider">Reference Code:</span>
-                <span className="font-mono text-sm text-primary-gold font-bold">
+            <dl className="border-y border-white/10 py-6 mb-8 space-y-3 text-xs sm:text-sm">
+              <div className="flex justify-between items-center gap-4">
+                <dt className="text-gray-400 font-mono uppercase tracking-wider text-[11px]">
+                  Reference Code
+                </dt>
+                <dd className="font-mono text-primary-gold font-semibold">
                   {submittedOrder.reference}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-400">Status:</span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono uppercase tracking-wider bg-primary-gold/15 text-primary-gold border border-primary-gold/40 font-medium">
-                  Pending Review
-                </span>
+              <div className="flex justify-between items-center gap-4">
+                <dt className="text-gray-400">Status</dt>
+                <dd className="text-champagne-gold font-mono text-xs uppercase tracking-wider">
+                  Pending Atelier Review
+                </dd>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-400">Items Ordered:</span>
-                <span className="text-brand-white font-medium">
-                  {submittedOrder.items?.length} {submittedOrder.items?.length === 1 ? 'Creation' : 'Creations'}
-                </span>
+              <div className="flex justify-between items-center gap-4">
+                <dt className="text-gray-400">Creations Requested</dt>
+                <dd className="text-brand-white">
+                  {submittedOrder.items?.length}{' '}
+                  {submittedOrder.items?.length === 1 ? 'Creation' : 'Creations'}
+                </dd>
               </div>
               {submittedOrder.fulfilment?.date && (
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-400">Celebration Date:</span>
-                  <span className="text-brand-white">{submittedOrder.fulfilment.date}</span>
+                <div className="flex justify-between items-center gap-4">
+                  <dt className="text-gray-400">Celebration Date</dt>
+                  <dd className="text-brand-white">{submittedOrder.fulfilment.date}</dd>
                 </div>
               )}
-              <div className="flex justify-between items-center pt-3 border-t border-bronze/20">
-                <span className="text-gray-400 font-mono uppercase tracking-wider">Estimated Total:</span>
-                <span className="font-serif text-base text-primary-gold font-semibold">
+              <div className="flex justify-between items-center gap-4 pt-3 border-t border-white/10">
+                <dt className="text-gray-400 font-mono uppercase tracking-wider text-[11px]">
+                  Estimated Total
+                </dt>
+                <dd className="font-serif text-xl text-primary-gold">
                   UGX {submittedOrder.estimatedTotalUGX?.toLocaleString()}
-                </span>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            {/* Verification Links */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <Link
-                to="/admin/orders"
-                className="w-full sm:w-auto px-6 py-3 bg-primary-gold hover:bg-gold-highlight text-dark-canvas text-xs uppercase tracking-wider font-semibold rounded-md transition-colors text-center shadow-md inline-flex items-center justify-center gap-2"
-              >
-                <span>View in Admin Portal</span>
-                <span>&rarr;</span>
-              </Link>
+            <div className="flex flex-wrap items-center gap-4">
               <Link
                 to="/creations"
-                className="w-full sm:w-auto px-6 py-3 border border-bronze/40 hover:border-primary-gold text-gray-300 hover:text-white text-xs uppercase tracking-wider font-medium rounded-md transition-colors text-center"
+                className="inline-flex items-center justify-center px-7 py-3.5 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] transition-colors"
               >
-                Browse More Creations
+                Explore More Creations &rarr;
               </Link>
               <button
                 type="button"
                 onClick={() => setSubmittedOrder(null)}
-                className="w-full sm:w-auto px-4 py-3 text-xs text-gray-400 hover:text-white transition-colors cursor-pointer"
+                className="px-6 py-3.5 rounded border border-white/15 text-gray-300 hover:border-primary-gold/60 hover:text-white text-xs font-medium uppercase tracking-[0.14em] min-h-[44px] cursor-pointer transition-colors"
               >
                 Done
               </button>
@@ -185,160 +298,153 @@ export default function CartPage() {
           </div>
         ) : items.length === 0 ? (
           /* ===================================================================
-             EMPTY CART STATE
+             EMPTY CART PLINTH
              =================================================================== */
-          <div className="border border-[#4A3828] bg-[#141210] rounded-xl p-10 sm:p-16 text-center shadow-2xl">
-            <span className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#DEAC4B] block mb-2">
-              Your Cart
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-normal text-[#DEAC4B] mb-3">
-              Your Celebration Request is Empty
-            </h2>
-            <p className="text-xs sm:text-sm text-gray-400 max-w-md mx-auto leading-relaxed mb-6 font-sans">
-              You haven&rsquo;t added any celebratory confections to your request yet. Explore our handcrafted creations to begin.
+          <div className="bg-[#181512] p-10 sm:p-16 max-w-2xl mx-auto text-center">
+            <p className="text-[11px] font-mono uppercase tracking-[0.24em] text-primary-gold mb-3">
+              Atelier Basket
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <h1 className="font-serif font-normal text-3xl sm:text-4xl text-brand-white mb-4">
+              Your Celebration Request Is <span className="italic text-primary-gold">Empty</span>
+            </h1>
+            <p className="text-sm text-gray-300 font-light max-w-md mx-auto leading-relaxed mb-8">
+              You have not added any cakes to your brief yet. Browse our signature collection or commission a bespoke tiered centerpiece.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 to="/creations"
-                className="w-full sm:w-auto px-8 py-3 bg-[#DEAC4B] hover:bg-[#FBD46D] text-[#141210] text-xs uppercase tracking-wider font-semibold rounded-md transition-colors text-center"
+                className="inline-flex items-center justify-center px-8 py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] transition-colors"
               >
-                Explore Our Creations &rarr;
+                Explore Creations &rarr;
               </Link>
-              <button
-                type="button"
-                onClick={resetItems}
-                className="w-full sm:w-auto px-6 py-3 border border-bronze/40 hover:border-gold-highlight text-gray-300 hover:text-gold-highlight text-xs uppercase tracking-wider font-medium rounded-md transition-colors cursor-pointer"
+              <Link
+                to="/custom-cake"
+                className="inline-flex items-center justify-center px-7 py-4 rounded border border-primary-gold/55 text-champagne-gold hover:bg-primary-gold/10 hover:border-primary-gold text-xs font-medium uppercase tracking-[0.16em] min-h-[44px] transition-colors"
               >
-                Restore Demo Cakes
-              </button>
+                Design Custom Cake
+              </Link>
             </div>
           </div>
         ) : (
           /* ===================================================================
-             ACTIVE CART COMPOSITION
+             ACTIVE CART — SCENE 04: TWIN MATTE CREATION PLINTHS
              =================================================================== */
-          <div className="border border-[#4A3828] bg-[#141210] rounded-xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 items-stretch">
-            {/* Left: Dynamic Hero Cake Photography with Smooth Crossfade */}
-            <div className="md:col-span-6 lg:col-span-6 bg-[#0F0E0C] overflow-hidden relative min-h-[300px] sm:min-h-[360px] md:min-h-[480px]">
-              {items.map((item) => (
-                <img
-                  key={item.id}
-                  src={item.image}
-                  alt={item.imageAlt}
-                  className={`w-full h-full object-cover object-center absolute inset-0 transition-opacity duration-500 ease-in-out block ${
-                    activeItem?.id === item.id
-                      ? 'opacity-100 z-10'
-                      : 'opacity-0 z-0 pointer-events-none'
-                  }`}
-                />
-              ))}
+          <div>
+            <div className="text-center max-w-xl mx-auto mb-14">
+              <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+                Cart Salon &bull; {totalCount} {totalCount === 1 ? 'Creation' : 'Creations'}
+              </p>
+              <h1 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white">
+                Reserved <span className="italic text-primary-gold">Creations</span>
+              </h1>
             </div>
 
-            {/* Right: Atelier Typography & Interactive Order Details */}
-            <div className="md:col-span-6 lg:col-span-6 p-6 sm:p-8 lg:p-12 flex flex-col justify-between bg-[#141210]">
-              <div>
-                {/* Eyebrow */}
-                <span className="text-[11px] font-mono uppercase tracking-[0.26em] text-[#DEAC4B] font-medium block mb-2">
-                  Your Cart &bull; {totalCount} {totalCount === 1 ? 'Item' : 'Items'}
-                </span>
+            <div
+              className={`mb-12 ${
+                items.length === 1
+                  ? 'max-w-3xl mx-auto grid grid-cols-1'
+                  : 'grid grid-cols-1 lg:grid-cols-2 gap-8'
+              }`}
+            >
+              {items.map((item) => {
+                const qty = item.quantity || 1
+                return (
+                  <article
+                    key={item.id}
+                    className="bg-[#181512] grid grid-cols-1 sm:grid-cols-12 items-stretch"
+                  >
+                    <div className="sm:col-span-5 overflow-hidden bg-[#141210]">
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt || item.title}
+                        className="w-full h-auto block"
+                      />
+                    </div>
+                    <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                      <div>
+                        <p className="font-mono text-[11px] text-primary-gold tracking-[0.22em] mb-2">
+                          {item.number}
+                          {item.tierLabel ? ` · ${item.tierLabel}` : ''}
+                        </p>
+                        <h2 className="font-serif font-normal text-2xl text-brand-white leading-snug mb-2">
+                          {item.title}
+                        </h2>
+                        {item.flavor && (
+                          <p className="text-xs text-gray-300 font-light leading-relaxed mb-2">
+                            {item.flavor}
+                          </p>
+                        )}
+                        {item.specialNote && (
+                          <p className="text-xs text-champagne-gold/85 italic mb-4">
+                            Note: {item.specialNote}
+                          </p>
+                        )}
+                        <p className="font-serif text-xl text-champagne-gold pt-2">
+                          {formatUGX(item.priceUGX * qty)}
+                        </p>
+                      </div>
 
-                {/* Main Heading */}
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-normal text-[#DEAC4B] leading-tight mb-2 tracking-tight">
-                  A Celebration of Sweet Moments.
-                </h1>
-
-                {/* Subtitle */}
-                <p className="text-xs sm:text-[13px] text-gray-400 font-sans leading-relaxed mb-6 sm:mb-8">
-                  Review your selected cakes before submitting to the atelier.
-                </p>
-
-                {/* Interactive Numbered Items List */}
-                <div className="space-y-3 sm:space-y-4">
-                  {items.map((item) => {
-                    const isCurrent = activeItem?.id === item.id
-                    return (
-                      <article
-                        key={item.id}
-                        onMouseEnter={() => setHoveredId(item.id)}
-                        onMouseLeave={() => setHoveredId(null)}
-                        onClick={() => setSelectedId(item.id)}
-                        className={`group p-3 sm:p-3.5 rounded-md border transition-all duration-300 cursor-pointer flex items-center justify-between gap-3 ${
-                          isCurrent
-                            ? 'bg-[#1D1915] border-[#DEAC4B]/60 shadow-md translate-x-1'
-                            : 'bg-transparent border-transparent hover:bg-white/5 border-l-2 hover:border-l-[#DEAC4B]/40'
-                        }`}
-                      >
-                        {/* Number & Name */}
-                        <div className="flex items-center gap-3 sm:gap-4">
-                          <span
-                            className={`text-sm sm:text-base font-serif font-medium transition-colors ${
-                              isCurrent ? 'text-[#DEAC4B]' : 'text-gray-500 group-hover:text-gray-300'
-                            }`}
+                      <div className="flex flex-wrap items-center gap-4">
+                        <div className="inline-flex items-center border border-white/15 rounded bg-[#141210]">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.id, -1)}
+                            disabled={qty <= 1}
+                            aria-label={`Decrease quantity for ${item.title}`}
+                            className="px-3 py-2 text-xs font-mono text-gray-300 hover:text-primary-gold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed min-h-[38px]"
                           >
-                            {item.number}
-                          </span>
-                          <div>
-                            <h2
-                              className={`text-base sm:text-lg font-serif font-normal transition-colors leading-snug ${
-                                isCurrent ? 'text-white font-medium' : 'text-gray-300 group-hover:text-white'
-                              }`}
-                            >
-                              {item.title}
-                            </h2>
-                            <p className="text-xs text-gray-400 font-sans mt-0.5">
-                              Qty: {item.quantity}{item.tierLabel ? ` • ${item.tierLabel}` : ''}{item.flavor ? ` • ${item.flavor}` : ''}
-                            </p>
-                            {item.specialNote && (
-                              <p className="text-[11px] text-primary-gold/80 italic font-sans mt-0.5 line-clamp-1">
-                                Note: {item.specialNote}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Price & Remove */}
-                        <div className="text-right shrink-0">
-                          <span
-                            className={`text-base sm:text-lg font-serif font-semibold block leading-snug transition-colors ${
-                              isCurrent ? 'text-[#DEAC4B]' : 'text-[#DEAC4B]/80'
-                            }`}
-                          >
-                            {item.priceFormatted}
+                            &minus;
+                          </button>
+                          <span className="px-3 text-xs font-mono text-brand-white min-w-[2rem] text-center">
+                            {qty}
                           </span>
                           <button
                             type="button"
-                            onClick={(e) => removeItem(item.id, e)}
-                            className="text-xs text-[#DEAC4B] hover:text-[#FBD46D] underline underline-offset-4 mt-0.5 inline-block transition-colors cursor-pointer"
+                            onClick={() => updateQuantity(item.id, 1)}
+                            aria-label={`Increase quantity for ${item.title}`}
+                            className="px-3 py-2 text-xs font-mono text-gray-300 hover:text-primary-gold cursor-pointer min-h-[38px]"
                           >
-                            Remove
+                            +
                           </button>
                         </div>
-                      </article>
-                    )
-                  })}
-                </div>
+
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.id)}
+                          className="text-xs font-sans text-gray-400 hover:text-primary-gold underline underline-offset-4 cursor-pointer min-h-[38px]"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+
+            <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div>
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-gray-400 block">
+                  Estimated Total ({totalCount} {totalCount === 1 ? 'item' : 'items'})
+                </span>
+                <p className="font-serif text-3xl text-primary-gold mt-1">
+                  {totalFormatted}
+                </p>
               </div>
-
-              {/* Bottom Summary & Action */}
-              <div className="mt-8 sm:mt-10 pt-6 border-t border-[#33281E]">
-                {/* Total Row */}
-                <div className="flex items-baseline justify-between mb-4 sm:mb-5">
-                  <span className="text-xs sm:text-sm text-gray-400 font-sans tracking-wide">
-                    Estimated Total
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-serif font-semibold text-[#DEAC4B]">
-                    {totalFormatted}
-                  </span>
-                </div>
-
-                {/* Full-Width Order Review Action */}
+              <div className="flex flex-wrap items-center gap-4">
+                <Link
+                  to="/creations"
+                  className="inline-flex items-center justify-center px-6 py-4 rounded border border-white/15 text-champagne-gold hover:border-primary-gold/60 hover:text-gold-highlight text-xs font-medium uppercase tracking-[0.16em] min-h-[44px] transition-colors"
+                >
+                  Continue Browsing
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
                     setFormError('')
                     setIsReviewModalOpen(true)
                   }}
-                  className="w-full py-3.5 bg-[#DEAC4B] hover:bg-[#FBD46D] text-[#141210] font-medium text-xs sm:text-sm tracking-wide rounded-md transition-colors cursor-pointer shadow-md text-center"
+                  className="px-9 py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer transition-colors"
                 >
                   Request Order Review &rarr;
                 </button>
@@ -349,30 +455,35 @@ export default function CartPage() {
       </div>
 
       {/* ===================================================================
-         ORDER REVIEW & CUSTOMER DETAILS MODAL
-         =================================================================== */}
+          ORDER REVIEW & CUSTOMER DETAILS MODAL (jQuery Validated)
+          =================================================================== */}
       {isReviewModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
+          onClick={closeModal}
+        >
           <div
-            className="w-full max-w-lg bg-[#161311] border border-bronze/40 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+            className="w-full max-w-lg bg-[#181512] border border-white/10 flex flex-col max-h-[90vh]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-bronze/25 flex items-center justify-between bg-[#191613]">
+            <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between bg-[#141210]">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-primary-gold block">
+                <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-primary-gold block mb-1">
                   Zuena Atelier &bull; Order Request
                 </span>
-                <h3 id="modal-title" className="font-serif text-lg sm:text-xl text-brand-white">
-                  Review &amp; Customer Details
-                </h3>
+                <h2 id="modal-title" className="font-serif font-normal text-xl text-brand-white">
+                  Review &amp; Client Details
+                </h2>
               </div>
               <button
                 type="button"
-                onClick={() => setIsReviewModalOpen(false)}
-                className="text-gray-400 hover:text-white p-1.5 rounded transition-colors text-lg leading-none cursor-pointer"
+                onClick={closeModal}
+                disabled={isSubmitting}
+                className="text-gray-400 hover:text-primary-gold px-3 py-2 rounded border border-white/15 text-base leading-none cursor-pointer min-h-[40px]"
                 aria-label="Close dialog"
               >
                 &times;
@@ -380,162 +491,180 @@ export default function CartPage() {
             </div>
 
             {/* Modal Body Form */}
-            <form onSubmit={handleSubmitOrder} className="p-6 overflow-y-auto space-y-4">
-              {/* Order Quick Summary Header */}
-              <div className="p-3 bg-[#1D1915] border border-bronze/30 rounded-lg flex items-center justify-between text-xs font-sans">
+            <form
+              ref={formRef}
+              id="cart-order-form"
+              noValidate
+              onSubmit={(e) => e.preventDefault()}
+              className="p-6 sm:p-7 overflow-y-auto space-y-5"
+            >
+              {/* Quick Summary */}
+              <div className="p-4 bg-[#141210] flex items-center justify-between text-xs font-sans">
                 <div>
-                  <span className="text-gray-400">Total Selection:</span>
+                  <span className="text-gray-400">Selection:</span>
                   <span className="text-champagne-gold font-medium ml-1.5">
                     {totalCount} {totalCount === 1 ? 'Cake' : 'Cakes'}
                   </span>
                 </div>
                 <div>
                   <span className="text-gray-400">Estimated Total:</span>
-                  <span className="text-primary-gold font-serif font-semibold ml-1.5">
+                  <span className="text-primary-gold font-serif text-base ml-1.5">
                     {totalFormatted}
                   </span>
                 </div>
               </div>
 
-              {/* Development Convenience: Demo Autofill */}
-              <div className="flex items-center justify-between text-[11px] text-gray-400 pt-1">
-                <span>Enter contact details for order review:</span>
-                <button
-                  type="button"
-                  onClick={handleFillDemoData}
-                  className="text-primary-gold hover:text-gold-highlight underline cursor-pointer font-sans"
-                >
-                  Quick Demo Fill
-                </button>
-              </div>
-
-              {/* Form Error Banner */}
               {formError && (
-                <div className="p-3 bg-red-900/30 border border-red-500/50 rounded text-xs text-red-200">
+                <div
+                  role="alert"
+                  className="p-3.5 bg-red-950/60 border border-red-400/50 rounded text-xs text-red-200"
+                >
                   {formError}
                 </div>
               )}
 
-              {/* Field 1: Full Name */}
               <div>
-                <label htmlFor="customer-name" className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1">
+                <label
+                  htmlFor="customer-name"
+                  className="block text-[11px] font-mono uppercase tracking-[0.16em] text-champagne-gold/90 mb-1.5"
+                >
                   Full Name <span className="text-primary-gold">*</span>
                 </label>
                 <input
                   id="customer-name"
+                  name="customerName"
                   type="text"
-                  required
-                  placeholder="e.g. Brenda Namubiru"
+                  placeholder="Your full name"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full bg-[#141210] border border-bronze/40 focus:border-primary-gold rounded px-3.5 py-2 text-xs text-brand-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-gold transition-colors"
+                  onChange={(e) => handleFieldInput(setCustomerName, e)}
+                  className="w-full bg-[#141210] border border-white/15 focus:border-primary-gold rounded px-4 py-3 text-sm text-brand-white placeholder-gray-500 min-h-[44px] focus:outline-none transition-colors"
                 />
               </div>
 
-              {/* Field 2: Phone / WhatsApp */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="customer-phone" className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1">
+                  <label
+                    htmlFor="customer-phone"
+                    className="block text-[11px] font-mono uppercase tracking-[0.16em] text-champagne-gold/90 mb-1.5"
+                  >
                     Phone / WhatsApp <span className="text-primary-gold">*</span>
                   </label>
                   <input
                     id="customer-phone"
+                    name="customerPhone"
                     type="tel"
-                    required
-                    placeholder="e.g. +256 701 452 891"
+                    placeholder="+256 7..."
                     value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full bg-[#141210] border border-bronze/40 focus:border-primary-gold rounded px-3.5 py-2 text-xs text-brand-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-gold transition-colors"
+                    onChange={(e) => handleFieldInput(setCustomerPhone, e)}
+                    className="w-full bg-[#141210] border border-white/15 focus:border-primary-gold rounded px-4 py-3 text-sm text-brand-white placeholder-gray-500 min-h-[44px] focus:outline-none transition-colors"
                   />
                 </div>
                 <div>
-                  <label htmlFor="customer-email" className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1">
-                    Email Address (Optional)
+                  <label
+                    htmlFor="customer-email"
+                    className="block text-[11px] font-mono uppercase tracking-[0.16em] text-champagne-gold/90 mb-1.5"
+                  >
+                    Email (Optional)
                   </label>
                   <input
                     id="customer-email"
+                    name="customerEmail"
                     type="email"
-                    placeholder="e.g. client@example.com"
+                    placeholder="you@example.com"
                     value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    className="w-full bg-[#141210] border border-bronze/40 focus:border-primary-gold rounded px-3.5 py-2 text-xs text-brand-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-gold transition-colors"
+                    onChange={(e) => handleFieldInput(setCustomerEmail, e)}
+                    className="w-full bg-[#141210] border border-white/15 focus:border-primary-gold rounded px-4 py-3 text-sm text-brand-white placeholder-gray-500 min-h-[44px] focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
-              {/* Field 3: Occasion & Event Date */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="order-occasion" className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1">
+                  <label
+                    htmlFor="order-occasion"
+                    className="block text-[11px] font-mono uppercase tracking-[0.16em] text-champagne-gold/90 mb-1.5"
+                  >
                     Occasion / Celebration
                   </label>
                   <input
                     id="order-occasion"
+                    name="occasion"
                     type="text"
-                    placeholder="e.g. Royal Wedding Reception"
+                    placeholder="e.g. Wedding Reception"
                     value={occasion}
-                    onChange={(e) => setOccasion(e.target.value)}
-                    className="w-full bg-[#141210] border border-bronze/40 focus:border-primary-gold rounded px-3.5 py-2 text-xs text-brand-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-gold transition-colors"
+                    onChange={(e) => handleFieldInput(setOccasion, e)}
+                    className="w-full bg-[#141210] border border-white/15 focus:border-primary-gold rounded px-4 py-3 text-sm text-brand-white placeholder-gray-500 min-h-[44px] focus:outline-none transition-colors"
                   />
                 </div>
                 <div>
-                  <label htmlFor="event-date" className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1">
+                  <label
+                    htmlFor="event-date"
+                    className="block text-[11px] font-mono uppercase tracking-[0.16em] text-champagne-gold/90 mb-1.5"
+                  >
                     Celebration Date
                   </label>
                   <input
                     id="event-date"
+                    name="eventDate"
                     type="date"
+                    min={todayStr}
                     value={eventDate}
-                    onChange={(e) => setEventDate(e.target.value)}
-                    className="w-full bg-[#141210] border border-bronze/40 focus:border-primary-gold rounded px-3.5 py-2 text-xs text-brand-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-gold transition-colors"
+                    onChange={(e) => handleFieldInput(setEventDate, e)}
+                    style={{ colorScheme: 'dark' }}
+                    className="w-full bg-[#141210] border border-white/15 focus:border-primary-gold rounded px-4 py-3 text-sm text-brand-white min-h-[44px] focus:outline-none transition-colors cursor-pointer"
                   />
                 </div>
               </div>
 
-              {/* Field 4: Delivery Venue / Address */}
               <div>
-                <label htmlFor="delivery-address" className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1">
-                  Delivery Venue or Address in Kampala
+                <label
+                  htmlFor="delivery-address"
+                  className="block text-[11px] font-mono uppercase tracking-[0.16em] text-champagne-gold/90 mb-1.5"
+                >
+                  Delivery Venue or Area
                 </label>
                 <input
                   id="delivery-address"
+                  name="deliveryAddress"
                   type="text"
-                  placeholder="e.g. Munyonyo Commonwealth Resort, Kampala"
+                  placeholder="e.g. Speke Resort Munyonyo, Kampala"
                   value={deliveryAddress}
-                  onChange={(e) => setDeliveryAddress(e.target.value)}
-                  className="w-full bg-[#141210] border border-bronze/40 focus:border-primary-gold rounded px-3.5 py-2 text-xs text-brand-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-gold transition-colors"
+                  onChange={(e) => handleFieldInput(setDeliveryAddress, e)}
+                  className="w-full bg-[#141210] border border-white/15 focus:border-primary-gold rounded px-4 py-3 text-sm text-brand-white placeholder-gray-500 min-h-[44px] focus:outline-none transition-colors"
                 />
               </div>
 
-              {/* Field 5: Special Notes */}
               <div>
-                <label htmlFor="order-notes" className="block text-xs font-mono uppercase tracking-wider text-gray-300 mb-1">
-                  Special Notes or Inscription Requests
+                <label
+                  htmlFor="order-notes"
+                  className="block text-[11px] font-mono uppercase tracking-[0.16em] text-champagne-gold/90 mb-1.5"
+                >
+                  Special Notes or Inscription
                 </label>
                 <textarea
                   id="order-notes"
+                  name="orderNotes"
                   rows={2}
-                  placeholder="e.g. Gold script topper 'Happy 50th Anniversary', coordinate setup with hall manager..."
+                  placeholder="Custom topper wording, venue coordination notes..."
                   value={orderNotes}
-                  onChange={(e) => setOrderNotes(e.target.value)}
-                  className="w-full bg-[#141210] border border-bronze/40 focus:border-primary-gold rounded px-3.5 py-2 text-xs text-brand-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-gold transition-colors resize-none"
+                  onChange={(e) => handleFieldInput(setOrderNotes, e)}
+                  className="w-full bg-[#141210] border border-white/15 focus:border-primary-gold rounded px-4 py-3 text-sm text-brand-white placeholder-gray-500 focus:outline-none transition-colors resize-none"
                 />
               </div>
 
-              {/* Modal Actions */}
-              <div className="pt-3 border-t border-bronze/25 flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsReviewModalOpen(false)}
+                  onClick={closeModal}
                   disabled={isSubmitting}
-                  className="px-4 py-2.5 rounded border border-bronze/40 text-gray-300 hover:text-white text-xs font-medium uppercase tracking-wider transition-colors cursor-pointer"
+                  className="px-5 py-3 rounded border border-white/15 text-gray-300 hover:border-white/40 hover:text-white text-xs font-medium uppercase tracking-[0.14em] min-h-[44px] cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 rounded bg-primary-gold hover:bg-gold-highlight text-dark-canvas text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer shadow-md disabled:opacity-50"
+                  className="px-7 py-3 rounded bg-primary-gold hover:bg-gold-highlight text-[#141210] text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? 'Submitting Request...' : 'Confirm & Send to Atelier'}
                 </button>

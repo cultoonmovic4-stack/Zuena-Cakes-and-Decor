@@ -131,6 +131,16 @@ export function CartProvider({ children }) {
     })
   }
 
+  const updateQuantity = (id, delta) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, quantity: Math.max(1, (item.quantity || 1) + delta) }
+          : item
+      )
+    )
+  }
+
   const resetItems = () => {
     setItems(renumberItems(INITIAL_DEMO_ITEMS))
   }
@@ -149,6 +159,7 @@ export function CartProvider({ children }) {
         items,
         addToCart,
         removeItem,
+        updateQuantity,
         resetItems,
         clearCart,
         totalCount,

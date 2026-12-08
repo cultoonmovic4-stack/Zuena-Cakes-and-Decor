@@ -1,158 +1,459 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import wd1Img from '../../assets/images/wd 1.jpg'
+import chocoImg from '../../assets/images/3.jpg'
+
+const INITIAL_DEMO_CART = [
+  {
+    id: 'demo-1',
+    number: '01',
+    title: 'The Champagne & Crimson Royal Wedding Cake',
+    tierLabel: '3 Grand Tiers',
+    flavor: 'Madagascar Bourbon Vanilla & Strawberry Compote',
+    specialNote: 'Complimentary gold cake board styling',
+    quantity: 1,
+    priceUGX: 450000,
+    image: wd1Img,
+    imageAlt: 'The Champagne & Crimson Royal Wedding Cake on a gold stand',
+  },
+  {
+    id: 'demo-2',
+    number: '02',
+    title: 'Truffle Ganache & Berry Cascade',
+    tierLabel: '2 Decadent Tiers',
+    flavor: 'Triple Belgian Dark Chocolate Ganache',
+    specialNote: '',
+    quantity: 1,
+    priceUGX: 210000,
+    image: chocoImg,
+    imageAlt: 'Truffle Ganache & Berry Cascade two-tier dark chocolate drip cake',
+  },
+]
+
+const SCENES = [
+  {
+    id: 'scene1',
+    short: '01. Open Exhibition Ledger',
+    title: 'Cart 01 / The Open Exhibition Ledger',
+    subtitle: 'Borderless Split · Full Unclipped Preview Left · Interactive Ledger Right',
+  },
+  {
+    id: 'scene2',
+    short: '02. Split Atelier + Slip',
+    title: 'Cart 02 / The Split Selection + Matte Order Slip',
+    subtitle: 'Thumbnail List Left · Sticky #181512 Totals & Enquiry Slip Right',
+  },
+  {
+    id: 'scene3',
+    short: '03. Two-Act Inline Checkout',
+    title: 'Cart 03 / Selection Ledger + Inline Order Form',
+    subtitle: 'No Pop-Up Modal · Items Above & Inline Customer Details Below',
+  },
+  {
+    id: 'scene4',
+    short: '04. Matte Salon Plinths',
+    title: 'Cart 04 / Twin Matte Creation Plinths',
+    subtitle: 'Side-by-Side Unbordered #181512 Plinths · Quiet Bottom Summary',
+  },
+  {
+    id: 'scene5',
+    short: '05. Minimalist Studio Tray',
+    title: 'Cart 05 / The Minimalist Editorial Tray',
+    subtitle: 'Centered Single-Column Hairline List · Clean Right-Aligned Totals',
+  },
+  {
+    id: 'scene6',
+    short: '06. Showcase & Index',
+    title: 'Cart 06 / The Chiaroscuro Preview + Index',
+    subtitle: 'Interactive Index & Totals Left · Unclipped Cake Frame Right',
+  },
+]
+
+function formatUGX(amount) {
+  return `UGX ${amount.toLocaleString()}`
+}
+
+function SceneBanner({ scene }) {
+  return (
+    <div className="bg-[#181512] py-2.5 px-4 sm:px-6 border-y border-primary-gold/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+      <span className="text-xs font-serif text-primary-gold tracking-widest uppercase">
+        {scene.title}
+      </span>
+      <span className="text-[10px] text-gray-400 uppercase tracking-wider font-mono">
+        {scene.subtitle}
+      </span>
+    </div>
+  )
+}
+
+function QuantityControls({ quantity, onDecrease, onIncrease, onRemove, darkInset = false }) {
+  const btnBg = darkInset ? 'bg-[#141210]' : 'bg-[#181512]'
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <div className={`inline-flex items-center border border-white/15 rounded ${btnBg}`}>
+        <button
+          type="button"
+          onClick={onDecrease}
+          aria-label="Decrease quantity"
+          className="px-3 py-2 text-xs font-mono text-gray-300 hover:text-primary-gold cursor-pointer min-h-[38px]"
+        >
+          &minus;
+        </button>
+        <span className="px-3 text-xs font-mono text-brand-white min-w-[2rem] text-center">
+          {quantity}
+        </span>
+        <button
+          type="button"
+          onClick={onIncrease}
+          aria-label="Increase quantity"
+          className="px-3 py-2 text-xs font-mono text-gray-300 hover:text-primary-gold cursor-pointer min-h-[38px]"
+        >
+          +
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="text-xs font-sans text-gray-400 hover:text-primary-gold underline underline-offset-4 cursor-pointer min-h-[38px]"
+      >
+        Remove
+      </button>
+    </div>
+  )
+}
 
 export default function Scene2TestPage() {
-  const [activeTab, setActiveTab] = useState('all') // 'all' | 'dir1' | 'dir2' | 'dir3'
-  const [showScene1Preview, setShowScene1Preview] = useState(false)
+  const [activeTab, setActiveTab] = useState('all')
+  const [demoItems, setDemoItems] = useState(INITIAL_DEMO_CART)
+  const [selectedId, setSelectedId] = useState('demo-1')
+
+  const isVisible = (id) => activeTab === 'all' || activeTab === id
+  const activeItem = demoItems.find((it) => it.id === selectedId) || demoItems[0]
+  const totalCount = demoItems.reduce((sum, it) => sum + it.quantity, 0)
+  const totalUGX = demoItems.reduce((sum, it) => sum + it.priceUGX * it.quantity, 0)
+
+  const changeQty = (id, delta) => {
+    setDemoItems((prev) =>
+      prev.map((it) =>
+        it.id === id ? { ...it, quantity: Math.max(1, it.quantity + delta) } : it
+      )
+    )
+  }
+
+  const removeDemo = (id) => {
+    setDemoItems((prev) => {
+      const next = prev.filter((it) => it.id !== id)
+      return next.length > 0 ? next : INITIAL_DEMO_CART
+    })
+  }
 
   return (
-    <div className="w-full min-h-screen bg-dark-canvas text-brand-white font-sans selection:bg-primary-gold/30 selection:text-white">
-      {/* Test Page Sticky Command Dock */}
-      <div className="sticky top-20 z-50 bg-[#141210]/95 border-b border-primary-gold/20 py-3.5 px-4 sm:px-6 shadow-2xl">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+    <div className="w-full min-h-screen bg-dark-canvas text-brand-white font-sans">
+      {/* Sticky Scene Selector Bar */}
+      <div className="sticky top-20 z-40 bg-[#141210] border-b border-primary-gold/25 py-3 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-primary-gold animate-pulse" />
-            <h1 className="text-xs sm:text-sm font-serif uppercase tracking-[0.2em] text-primary-gold">
-              Scene 2 Design Lab · 3 Cinematic Directions
+            <span className="w-1.5 h-1.5 bg-primary-gold shrink-0" />
+            <h1 className="text-xs sm:text-sm font-serif uppercase tracking-[0.18em] text-primary-gold font-normal">
+              Cart Page Lab &bull; 6 Scenes
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             <button
+              type="button"
               onClick={() => setActiveTab('all')}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-all duration-200 ${
+              className={`px-3 py-1.5 rounded text-[11px] font-mono tracking-wider uppercase transition-colors cursor-pointer ${
                 activeTab === 'all'
-                  ? 'bg-primary-gold text-[#141210] shadow-[0_0_16px_rgba(222,172,75,0.4)]'
-                  : 'border border-white/20 text-gray-300 hover:border-primary-gold/60 hover:text-white'
+                  ? 'bg-primary-gold text-[#141210] font-semibold'
+                  : 'border border-white/15 text-gray-300 hover:border-primary-gold/60 hover:text-white'
               }`}
             >
-              All 3 Stacked
+              All 6
             </button>
-            <button
-              onClick={() => setActiveTab('dir1')}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-all duration-200 ${
-                activeTab === 'dir1'
-                  ? 'bg-primary-gold text-[#141210] shadow-[0_0_16px_rgba(222,172,75,0.4)]'
-                  : 'border border-white/20 text-gray-300 hover:border-primary-gold/60 hover:text-white'
-              }`}
-            >
-              1. Cinema Letterbox
-            </button>
-            <button
-              onClick={() => setActiveTab('dir2')}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-all duration-200 ${
-                activeTab === 'dir2'
-                  ? 'bg-primary-gold text-[#141210] shadow-[0_0_16px_rgba(222,172,75,0.4)]'
-                  : 'border border-white/20 text-gray-300 hover:border-primary-gold/60 hover:text-white'
-              }`}
-            >
-              2. Central Altar
-            </button>
-            <button
-              onClick={() => setActiveTab('dir3')}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-all duration-200 ${
-                activeTab === 'dir3'
-                  ? 'bg-primary-gold text-[#141210] shadow-[0_0_16px_rgba(222,172,75,0.4)]'
-                  : 'border border-white/20 text-gray-300 hover:border-primary-gold/60 hover:text-white'
-              }`}
-            >
-              3. Candlelit Tableau
-            </button>
-
-            <button
-              onClick={() => setShowScene1Preview((prev) => !prev)}
-              className={`ml-2 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wider uppercase transition-all duration-200 ${
-                showScene1Preview
-                  ? 'border border-primary-gold text-primary-gold bg-primary-gold/10'
-                  : 'border border-white/10 text-gray-400 hover:text-gray-200'
-              }`}
-            >
-              {showScene1Preview ? 'Hide Scene 1 Scroll' : '+ Preview with Scene 1'}
-            </button>
+            {SCENES.map((scene) => (
+              <button
+                key={scene.id}
+                type="button"
+                onClick={() => setActiveTab(scene.id)}
+                className={`px-3 py-1.5 rounded text-[11px] font-mono tracking-wider uppercase transition-colors cursor-pointer ${
+                  activeTab === scene.id
+                    ? 'bg-primary-gold text-[#141210] font-semibold'
+                    : 'border border-white/15 text-gray-300 hover:border-primary-gold/60 hover:text-white'
+                }`}
+              >
+                {scene.short}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Optional Scene 1 Simulation to test the scroll transition */}
-      {showScene1Preview && (
-        <section className="relative w-full h-[70vh] min-h-[500px] flex items-center justify-center bg-dark-canvas border-b border-primary-gold/20 overflow-hidden">
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-            <span className="font-serif text-[14vw] text-primary-gold font-bold uppercase tracking-widest">
-              CELEBRATES
-            </span>
-          </div>
-          <div className="relative z-10 flex flex-col items-center justify-center text-center px-4">
-            <img
-              src="/sculptural_cake_hero.png"
-              alt="Sculptural cake hero"
-              className="h-72 w-auto object-contain mb-4"
-            />
-            <p className="text-xs uppercase tracking-[0.28em] text-primary-gold font-semibold">
-              Scene 1 Reference (Scroll Down to test transition &darr;)
-            </p>
-          </div>
-        </section>
+      {/* ========================================================================= */}
+      {/* SCENE 01 — THE OPEN EXHIBITION LEDGER                                     */}
+      {/* ========================================================================= */}
+      {isVisible('scene1') && (
+        <div className="border-b border-primary-gold/20">
+          {activeTab === 'all' && <SceneBanner scene={SCENES[0]} />}
+          <section className="w-full bg-[#141210] py-16 sm:py-24 px-4 sm:px-6 lg:px-12">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+              <div className="lg:col-span-5 lg:sticky lg:top-44 bg-[#181512] overflow-hidden">
+                <img
+                  src={activeItem.image}
+                  alt={activeItem.imageAlt}
+                  className="w-full h-auto block"
+                />
+                <div className="p-5 border-t border-white/10">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-primary-gold">
+                    Previewing {activeItem.number}
+                  </p>
+                  <p className="font-serif font-normal text-lg text-brand-white mt-1">
+                    {activeItem.title}
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 flex flex-col justify-between">
+                <div>
+                  <p className="text-xs font-sans uppercase tracking-[0.26em] text-champagne-gold mb-3">
+                    Atelier Basket &bull; {totalCount} {totalCount === 1 ? 'Creation' : 'Creations'}
+                  </p>
+                  <h2 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white leading-[1.08] mb-10">
+                    Your Celebration <span className="italic text-primary-gold">Selection</span>
+                  </h2>
+
+                  <div className="divide-y divide-white/10 border-y border-white/10">
+                    {demoItems.map((item) => {
+                      const isCurrent = activeItem.id === item.id
+                      return (
+                        <div key={item.id} className="py-6 space-y-4">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedId(item.id)}
+                              className="text-left cursor-pointer group flex items-baseline gap-4"
+                            >
+                              <span
+                                className={`font-mono text-xs tracking-[0.22em] ${
+                                  isCurrent ? 'text-primary-gold' : 'text-gray-500'
+                                }`}
+                              >
+                                {item.number}
+                              </span>
+                              <div>
+                                <h3
+                                  className={`font-serif font-normal text-xl transition-colors ${
+                                    isCurrent ? 'text-primary-gold' : 'text-brand-white group-hover:text-champagne-gold'
+                                  }`}
+                                >
+                                  {item.title}
+                                </h3>
+                                <p className="text-xs text-gray-400 mt-1">
+                                  {item.tierLabel} &middot; {item.flavor}
+                                </p>
+                              </div>
+                            </button>
+                            <span className="font-serif text-xl text-champagne-gold shrink-0">
+                              {formatUGX(item.priceUGX * item.quantity)}
+                            </span>
+                          </div>
+
+                          <div className="pl-8">
+                            <QuantityControls
+                              quantity={item.quantity}
+                              onDecrease={() => changeQty(item.id, -1)}
+                              onIncrease={() => changeQty(item.id, 1)}
+                              onRemove={() => removeDemo(item.id)}
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div>
+                    <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-400">
+                      Estimated Total
+                    </p>
+                    <p className="font-serif font-normal text-3xl text-primary-gold mt-1">
+                      {formatUGX(totalUGX)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="px-8 py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer"
+                  >
+                    Request Order Review &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
       )}
 
       {/* ========================================================================= */}
-      {/* DIRECTION 1: THE WIDESCREEN CINEMA LETTERBOX                             */}
+      {/* SCENE 02 — THE SPLIT SELECTION + MATTE ORDER SLIP                         */}
       {/* ========================================================================= */}
-      {(activeTab === 'all' || activeTab === 'dir1') && (
-        <div className="relative border-b border-primary-gold/20">
-          {activeTab === 'all' && (
-            <div className="bg-[#1C1A17] py-2 px-6 border-y border-primary-gold/30 flex items-center justify-between">
-              <span className="text-xs font-serif text-primary-gold tracking-widest uppercase">
-                Direction 01 / The Widescreen Cinema Letterbox
-              </span>
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider font-sans">
-                Full-Canvas Theater Frame · Zero Left/Right Splits · Zero Buttons
-              </span>
-            </div>
-          )}
-
-          <section
-            aria-label="Direction 1 — The Cinema Letterbox"
-            className="relative w-full bg-dark-canvas text-brand-white py-20 sm:py-28 lg:py-36 overflow-hidden"
-          >
-            <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 flex flex-col items-center text-center">
-              {/* Scene Chapter Eyebrow */}
-              <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full border border-primary-gold/25 bg-[#141210] mb-8 select-none">
-                <span className="text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-[0.28em] text-primary-gold">
-                  Act I · The Philosophy
-                </span>
+      {isVisible('scene2') && (
+        <div className="border-b border-primary-gold/20">
+          {activeTab === 'all' && <SceneBanner scene={SCENES[1]} />}
+          <section className="w-full bg-[#141210] py-16 sm:py-24 px-4 sm:px-6 lg:px-12">
+            <div className="max-w-7xl mx-auto">
+              <div className="mb-12">
+                <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+                  Your Selection
+                </p>
+                <h2 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white">
+                  Celebration <span className="italic text-primary-gold">Basket</span>
+                </h2>
               </div>
 
-              {/* Centered Grand Editorial Headline */}
-              <h2 className="font-serif font-normal text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[4rem] leading-[1.12] tracking-tight max-w-4xl mx-auto mb-6">
-                <span className="block text-brand-white">More Than a Cake.</span>
-                <span className="block text-primary-gold italic font-serif mt-1">
-                  A Celebration, Thoughtfully Created.
-                </span>
-              </h2>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <div className="lg:col-span-7 space-y-5">
+                  {demoItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-[#181512] p-5 sm:p-6 flex flex-col sm:flex-row gap-6 items-start"
+                    >
+                      <div className="w-full sm:w-32 shrink-0 overflow-hidden bg-[#141210]">
+                        <img src={item.image} alt={item.imageAlt} className="w-full h-auto block" />
+                      </div>
+                      <div className="flex-1 space-y-3 w-full">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <p className="font-mono text-[11px] text-primary-gold tracking-[0.2em]">
+                              {item.number} &middot; {item.tierLabel}
+                            </p>
+                            <h3 className="font-serif font-normal text-xl text-brand-white mt-1">
+                              {item.title}
+                            </h3>
+                            <p className="text-xs text-gray-400 mt-1">{item.flavor}</p>
+                          </div>
+                          <span className="font-serif text-lg text-champagne-gold shrink-0">
+                            {formatUGX(item.priceUGX * item.quantity)}
+                          </span>
+                        </div>
+                        <QuantityControls
+                          quantity={item.quantity}
+                          onDecrease={() => changeQty(item.id, -1)}
+                          onIncrease={() => changeQty(item.id, 1)}
+                          onRemove={() => removeDemo(item.id)}
+                          darkInset
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
-              {/* Poetic Narrative Sentence */}
-              <p className="font-sans text-sm sm:text-base md:text-lg text-gray-300 leading-relaxed font-normal max-w-2xl mx-auto mb-12 sm:mb-16">
-                From exquisite celebration cakes to artfully curated event settings, we unite craftsmanship and aesthetic refinement to give every occasion a distinctive sense of occasion.
-              </p>
+                <aside className="lg:col-span-5 lg:sticky lg:top-44 bg-[#181512] p-8 sm:p-10 space-y-6">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-champagne-gold mb-4">
+                      Order Slip Summary
+                    </p>
+                    <dl className="space-y-3 text-sm border-b border-white/10 pb-5">
+                      <div className="flex justify-between">
+                        <dt className="text-gray-400 font-light">Selected Creations</dt>
+                        <dd className="text-brand-white">{totalCount}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-gray-400 font-light">Estimated Total</dt>
+                        <dd className="font-serif text-xl text-primary-gold">{formatUGX(totalUGX)}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                  <p className="text-xs text-gray-400 font-light leading-relaxed">
+                    Final availability, inscription notes, and Kampala venue delivery timing are confirmed upon atelier review.
+                  </p>
+                  <button
+                    type="button"
+                    className="w-full py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer"
+                  >
+                    Proceed to Order Details &rarr;
+                  </button>
+                </aside>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
 
-              {/* Panoramic Cinema Letterbox Aperture */}
-              <div className="w-full relative rounded-sm overflow-hidden border border-primary-gold/30 shadow-[0_24px_80px_rgba(0,0,0,0.85)] group">
-                <div className="relative aspect-[16/10] sm:aspect-[21/9] w-full overflow-hidden bg-[#141210]">
-                  <img
-                    src="/scene2_celebration_bg.jpg"
-                    alt="Artisanal white celebration cake on a gold pedestal within an opulent candlelit ballroom floral setting"
-                    className="w-full h-full object-cover object-[center_42%] transition-transform duration-1000 ease-out group-hover:scale-[1.02]"
+      {/* ========================================================================= */}
+      {/* SCENE 03 — SELECTION LEDGER + INLINE ORDER FORM                           */}
+      {/* ========================================================================= */}
+      {isVisible('scene3') && (
+        <div className="border-b border-primary-gold/20">
+          {activeTab === 'all' && <SceneBanner scene={SCENES[2]} />}
+          <section className="w-full bg-[#141210] py-16 sm:py-24 px-4 sm:px-6 lg:px-12">
+            <div className="max-w-5xl mx-auto space-y-16">
+              <div>
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-white/10">
+                  <div>
+                    <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-2">
+                      Step 01 &mdash; Selected Cakes
+                    </p>
+                    <h2 className="font-serif font-normal text-3xl sm:text-4xl text-brand-white">
+                      Your Order <span className="italic text-primary-gold">Brief</span>
+                    </h2>
+                  </div>
+                  <p className="font-serif text-2xl text-primary-gold">{formatUGX(totalUGX)}</p>
+                </div>
+
+                <div className="divide-y divide-white/10">
+                  {demoItems.map((item) => (
+                    <div key={item.id} className="py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                      <div className="flex items-center gap-5">
+                        <img src={item.image} alt={item.imageAlt} className="w-16 h-16 object-cover rounded shrink-0" />
+                        <div>
+                          <h3 className="font-serif font-normal text-lg text-brand-white">{item.title}</h3>
+                          <p className="text-xs text-gray-400 mt-0.5">{item.tierLabel} &middot; {item.flavor}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between sm:justify-end gap-6">
+                        <QuantityControls
+                          quantity={item.quantity}
+                          onDecrease={() => changeQty(item.id, -1)}
+                          onIncrease={() => changeQty(item.id, 1)}
+                          onRemove={() => removeDemo(item.id)}
+                        />
+                        <span className="font-serif text-lg text-champagne-gold shrink-0">
+                          {formatUGX(item.priceUGX * item.quantity)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-[#181512] p-8 sm:p-10 space-y-6">
+                <p className="text-xs font-sans uppercase tracking-[0.24em] text-primary-gold">
+                  Step 02 &mdash; Client &amp; Venue Details (No Pop-Up Modal)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <input
+                    type="text"
+                    placeholder="Full Name *"
+                    className="bg-[#141210] border border-white/15 rounded px-4 py-3 text-sm text-brand-white min-h-[44px]"
+                  />
+                  <input
+                    type="tel"
+                    placeholder="Phone / WhatsApp *"
+                    className="bg-[#141210] border border-white/15 rounded px-4 py-3 text-sm text-brand-white min-h-[44px]"
+                  />
+                  <input
+                    type="date"
+                    aria-label="Celebration Date"
+                    className="bg-[#141210] border border-white/15 rounded px-4 py-3 text-sm text-brand-white min-h-[44px]"
                   />
                 </div>
-
-                {/* Director's Cut Subtitle Plaque along bottom rim */}
-                <div className="py-3 px-5 sm:px-8 bg-[#141210] border-t border-primary-gold/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-                  <span className="text-[10px] font-sans text-primary-gold uppercase tracking-[0.24em] font-medium">
-                    Grand Ballroom &amp; Centerpiece Composition
-                  </span>
-                  <span className="text-[10px] font-sans text-gray-400 uppercase tracking-[0.2em]">
-                    Munyonyo Commonwealth · Styled by Zuena Atelier
-                  </span>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    className="px-8 py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer"
+                  >
+                    Confirm &amp; Send to Atelier &rarr;
+                  </button>
                 </div>
               </div>
             </div>
@@ -161,148 +462,230 @@ export default function Scene2TestPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* DIRECTION 2: THE MONOLITHIC CENTRAL ALTAR                                */}
+      {/* SCENE 04 — TWIN MATTE CREATION PLINTHS                                    */}
       {/* ========================================================================= */}
-      {(activeTab === 'all' || activeTab === 'dir2') && (
-        <div className="relative border-b border-primary-gold/20">
-          {activeTab === 'all' && (
-            <div className="bg-[#1C1A17] py-2 px-6 border-y border-primary-gold/30 flex items-center justify-between">
-              <span className="text-xs font-serif text-primary-gold tracking-widest uppercase">
-                Direction 02 / The Monolithic Central Altar
-              </span>
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider font-sans">
-                Centered Vertical Spine · Sculpture Pedestal Framing · Zero Buttons
-              </span>
+      {isVisible('scene4') && (
+        <div className="border-b border-primary-gold/20">
+          {activeTab === 'all' && <SceneBanner scene={SCENES[3]} />}
+          <section className="w-full bg-[#141210] py-16 sm:py-24 px-4 sm:px-6 lg:px-12">
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center max-w-xl mx-auto mb-14">
+                <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+                  Cart Salon
+                </p>
+                <h2 className="font-serif font-normal text-3xl sm:text-4xl text-brand-white">
+                  Reserved <span className="italic text-primary-gold">Creations</span>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                {demoItems.map((item) => (
+                  <div key={item.id} className="bg-[#181512] grid grid-cols-1 sm:grid-cols-12 items-stretch">
+                    <div className="sm:col-span-5 overflow-hidden bg-[#141210]">
+                      <img src={item.image} alt={item.imageAlt} className="w-full h-auto block" />
+                    </div>
+                    <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                      <div>
+                        <p className="font-mono text-[11px] text-primary-gold tracking-[0.22em] mb-2">
+                          {item.number} &middot; {item.tierLabel}
+                        </p>
+                        <h3 className="font-serif font-normal text-2xl text-brand-white mb-2">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs text-gray-400 leading-relaxed mb-4">{item.flavor}</p>
+                        <p className="font-serif text-xl text-champagne-gold">
+                          {formatUGX(item.priceUGX * item.quantity)}
+                        </p>
+                      </div>
+                      <QuantityControls
+                        quantity={item.quantity}
+                        onDecrease={() => changeQty(item.id, -1)}
+                        onIncrease={() => changeQty(item.id, 1)}
+                        onRemove={() => removeDemo(item.id)}
+                        darkInset
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div>
+                  <span className="text-xs font-mono uppercase tracking-[0.2em] text-gray-400">
+                    Estimated Total ({totalCount} items)
+                  </span>
+                  <p className="font-serif text-3xl text-primary-gold mt-1">{formatUGX(totalUGX)}</p>
+                </div>
+                <button
+                  type="button"
+                  className="px-9 py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer"
+                >
+                  Request Order Review &rarr;
+                </button>
+              </div>
             </div>
-          )}
+          </section>
+        </div>
+      )}
 
-          <section
-            aria-label="Direction 2 — The Monolithic Central Altar"
-            className="relative w-full bg-dark-canvas text-brand-white py-20 sm:py-28 lg:py-36 overflow-hidden"
-          >
-            <div className="w-full max-w-4xl mx-auto px-5 sm:px-8 flex flex-col items-center text-center">
-              {/* Central Chapter Hairline Axis */}
-              <div className="w-[1px] h-8 bg-gradient-to-b from-transparent to-primary-gold/60 mb-4" />
-              <span className="text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-[0.3em] text-primary-gold mb-5 select-none">
-                Act I · The Sacred Setting
-              </span>
+      {/* ========================================================================= */}
+      {/* SCENE 05 — THE MINIMALIST EDITORIAL TRAY                                  */}
+      {/* ========================================================================= */}
+      {isVisible('scene5') && (
+        <div className="border-b border-primary-gold/20">
+          {activeTab === 'all' && <SceneBanner scene={SCENES[4]} />}
+          <section className="w-full bg-[#141210] py-16 sm:py-24 px-4 sm:px-6 lg:px-12">
+            <div className="max-w-4xl mx-auto">
+              <div className="mb-10">
+                <p className="text-xs font-sans uppercase tracking-[0.26em] text-champagne-gold mb-2">
+                  Atelier Tray
+                </p>
+                <h2 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white">
+                  Review Your <span className="italic text-primary-gold">Request</span>
+                </h2>
+              </div>
 
-              {/* Centered Monolithic Title */}
-              <h2 className="font-serif font-normal text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] leading-[1.14] tracking-tight mb-8">
-                <span className="block text-brand-white">More Than a Cake.</span>
-                <span className="block text-primary-gold italic font-serif mt-1">
-                  A Celebration, Thoughtfully Created.
-                </span>
-              </h2>
+              <div className="divide-y divide-white/10 border-y border-white/10">
+                {demoItems.map((item) => (
+                  <div key={item.id} className="py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div className="flex items-start gap-5">
+                      <img src={item.image} alt={item.imageAlt} className="w-20 h-20 object-cover rounded shrink-0" />
+                      <div>
+                        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary-gold mb-1">
+                          {item.tierLabel}
+                        </p>
+                        <h3 className="font-serif font-normal text-xl text-brand-white">{item.title}</h3>
+                        <p className="text-xs text-gray-400 mt-1">{item.flavor}</p>
+                        <div className="mt-4">
+                          <QuantityControls
+                            quantity={item.quantity}
+                            onDecrease={() => changeQty(item.id, -1)}
+                            onIncrease={() => changeQty(item.id, 1)}
+                            onRemove={() => removeDemo(item.id)}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-serif text-2xl text-primary-gold shrink-0">
+                      {formatUGX(item.priceUGX * item.quantity)}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-              {/* Tall Architectural Portrait Frame on Central Axis */}
-              <div className="w-full max-w-lg sm:max-w-xl mx-auto relative my-4 rounded-sm overflow-hidden border border-primary-gold/35 shadow-[0_30px_90px_rgba(0,0,0,0.9)] bg-[#141210]">
-                <div className="aspect-[4/5] w-full overflow-hidden">
-                  <img
-                    src="/scene2_celebration_bg.jpg"
-                    alt="Artisanal white celebration cake on a gold pedestal within an opulent candlelit ballroom floral setting"
-                    className="w-full h-full object-cover object-center"
-                  />
+              <div className="pt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+                <a
+                  href="/creations"
+                  className="text-xs font-sans uppercase tracking-[0.16em] text-champagne-gold hover:text-gold-highlight underline underline-offset-4"
+                >
+                  &larr; Continue Exploring Cakes
+                </a>
+                <div className="sm:text-right space-y-4">
+                  <div>
+                    <span className="text-xs font-mono uppercase tracking-[0.2em] text-gray-400 block">
+                      Estimated Total
+                    </span>
+                    <span className="font-serif text-3xl text-primary-gold">{formatUGX(totalUGX)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="w-full sm:w-auto px-8 py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer"
+                  >
+                    Submit Request &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* SCENE 06 — THE CHIAROSCURO PREVIEW + INDEX                                */}
+      {/* ========================================================================= */}
+      {isVisible('scene6') && (
+        <div className="border-b border-primary-gold/20">
+          {activeTab === 'all' && <SceneBanner scene={SCENES[5]} />}
+          <section className="w-full bg-[#181512] py-16 sm:py-24 px-4 sm:px-6 lg:px-12">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              <div className="lg:col-span-7 space-y-8">
+                <div>
+                  <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+                    Atelier Commission &bull; {totalCount} {totalCount === 1 ? 'Item' : 'Items'}
+                  </p>
+                  <h2 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white">
+                    Crafted For Your <span className="italic text-primary-gold">Table</span>
+                  </h2>
+                </div>
+
+                <div className="space-y-4">
+                  {demoItems.map((item) => {
+                    const isCurrent = activeItem.id === item.id
+                    return (
+                      <div
+                        key={item.id}
+                        className={`p-5 transition-colors ${
+                          isCurrent ? 'bg-[#141210] border-l-2 border-primary-gold' : 'bg-[#141210]/55'
+                        }`}
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(item.id)}
+                            className="text-left cursor-pointer"
+                          >
+                            <p className="font-mono text-[11px] text-primary-gold tracking-[0.2em]">
+                              {item.number} &middot; {item.tierLabel}
+                            </p>
+                            <h3 className="font-serif font-normal text-xl text-brand-white mt-0.5">
+                              {item.title}
+                            </h3>
+                          </button>
+                          <span className="font-serif text-xl text-champagne-gold shrink-0">
+                            {formatUGX(item.priceUGX * item.quantity)}
+                          </span>
+                        </div>
+                        <div className="mt-4">
+                          <QuantityControls
+                            quantity={item.quantity}
+                            onDecrease={() => changeQty(item.id, -1)}
+                            onIncrease={() => changeQty(item.id, 1)}
+                            onRemove={() => removeDemo(item.id)}
+                            darkInset
+                          />
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div>
+                    <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-400">
+                      Estimated Total
+                    </p>
+                    <p className="font-serif text-3xl text-primary-gold">{formatUGX(totalUGX)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="px-8 py-4 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs font-semibold uppercase tracking-[0.16em] min-h-[44px] cursor-pointer"
+                  >
+                    Request Order Review &rarr;
+                  </button>
                 </div>
               </div>
 
-              {/* Vertical Spine Continuation Below Frame */}
-              <div className="w-[1px] h-8 bg-gradient-to-b from-primary-gold/60 to-transparent my-6" />
-
-              {/* Centered Editorial Altar Inscription */}
-              <p className="font-sans text-sm sm:text-base text-gray-300 leading-relaxed font-normal max-w-xl mx-auto mb-3">
-                From exquisite celebration cakes to artfully curated event settings, we unite craftsmanship and aesthetic refinement to give every occasion a distinctive sense of occasion.
-              </p>
-              <span className="text-[10px] uppercase tracking-[0.26em] text-champagne-gold/70 font-sans">
-                Where Patisserie Meets Spatial Architecture
-              </span>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* DIRECTION 3: THE DARK CANDLELIT TABLEAU                                  */}
-      {/* ========================================================================= */}
-      {(activeTab === 'all' || activeTab === 'dir3') && (
-        <div className="relative">
-          {activeTab === 'all' && (
-            <div className="bg-[#1C1A17] py-2 px-6 border-y border-primary-gold/30 flex items-center justify-between">
-              <span className="text-xs font-serif text-primary-gold tracking-widest uppercase">
-                Direction 03 / The Dark Candlelit Tableau
-              </span>
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider font-sans">
-                Atmospheric Full-Bleed Auditorium · Natural Chiaroscuro · Zero Buttons
-              </span>
-            </div>
-          )}
-
-          <section
-            aria-label="Direction 3 — The Dark Candlelit Tableau"
-            className="relative w-full min-h-[700px] sm:min-h-[820px] flex items-center justify-center overflow-hidden bg-dark-canvas py-24 sm:py-32"
-          >
-            {/* Full-Bleed Background Ballroom Atmosphere */}
-            <img
-              src="/scene2_celebration_bg.jpg"
-              alt="Artisanal white celebration cake on a gold pedestal within an opulent candlelit ballroom floral setting"
-              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none scale-105"
-            />
-
-            {/* Natural Chiaroscuro Dark Chamber Shading (No fake side blobs, pure atmospheric hall depth) */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[#141210]/78 pointer-events-none"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-dark-canvas via-transparent to-dark-canvas/90 pointer-events-none"
-            />
-
-            {/* Centered Floating Golden Message Chamber */}
-            <div className="relative z-10 w-full max-w-3xl mx-auto px-6 sm:px-8 text-center flex flex-col items-center">
-              {/* Discrete Origin Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-primary-gold/30 bg-[#141210]/85 mb-8 select-none">
-                <span className="text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-[0.28em] text-primary-gold">
-                  Act I · The Atmospheric Room
-                </span>
-              </div>
-
-              {/* Floating Headline */}
-              <h2 className="font-serif font-normal text-3xl sm:text-5xl md:text-6xl lg:text-[4.25rem] leading-[1.1] tracking-tight text-white mb-6 [text-shadow:0_4px_30px_rgba(0,0,0,0.9)]">
-                <span>More Than a Cake.</span>
-                <span className="block text-primary-gold italic font-serif mt-2">
-                  A Celebration, Thoughtfully Created.
-                </span>
-              </h2>
-
-              {/* Hairline Divider */}
-              <div className="w-16 h-[1px] bg-primary-gold/60 my-6" />
-
-              {/* Quiet Narrative Stanza */}
-              <p className="font-sans text-sm sm:text-base md:text-lg text-gray-200 leading-relaxed font-normal max-w-xl mx-auto mb-10 [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
-                From exquisite celebration cakes to artfully curated event settings, we unite craftsmanship and aesthetic refinement to give every occasion a distinctive sense of occasion.
-              </p>
-
-              {/* Subtle Atelier Stamp Seal */}
-              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] text-champagne-gold/80 font-sans select-none">
-                <span>Kampala Atelier</span>
-                <span className="w-1 h-1 rounded-full bg-primary-gold" />
-                <span>Bespoke Staging &amp; Sugarcraft</span>
+              <div className="lg:col-span-5 overflow-hidden bg-[#141210]">
+                <img
+                  src={activeItem.image}
+                  alt={activeItem.imageAlt}
+                  className="w-full h-auto block"
+                />
               </div>
             </div>
           </section>
         </div>
       )}
-
-      {/* Bottom Navigation Back to Home */}
-      <div className="py-12 bg-[#141210] border-t border-primary-gold/20 text-center">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-primary-gold hover:text-white transition-colors"
-        >
-          <span>&larr; Return to Live Home Page</span>
-        </Link>
-      </div>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
+import goldTableSettingImg from '../assets/images/decor 1.jpg'
 
 const navLinks = [
   { to: '/', label: 'Home', end: true },
@@ -49,9 +50,15 @@ export default function PublicLayout() {
     })
   }, [])
 
-  // Refresh AOS positions on route change
+  // Refresh AOS positions and reset scroll on route changes (preserve smooth anchor scroll for sub-occasions)
   useEffect(() => {
     AOS.refresh()
+    const isSubOccasionRoute = /^\/creations\/(birthday|wedding|graduation|kwanjula)\/[^/]+$/.test(
+      location.pathname
+    )
+    if (!isSubOccasionRoute) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
   }, [location.pathname])
 
   // Track window scroll position for Back to Top button visibility
@@ -217,7 +224,7 @@ export default function PublicLayout() {
                   {isActive && (
                     <span aria-hidden="true" className="w-3.5 h-[1.5px] bg-primary-gold inline-block" />
                   )}
-                  <span>Cart (0)</span>
+                  <span>Cart ({totalCount})</span>
                 </span>
               )}
             </NavLink>
@@ -230,22 +237,27 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      {/* Public Footer — The Editorial Signature (Approved Direction A) */}
+      {/* Public Footer — Split Atrium Stage (Borderless Scene 03) */}
       <footer
         aria-label="Site Footer"
-        className="w-full bg-dark-canvas text-brand-white border-t border-bronze/30 font-sans overflow-hidden"
+        className="w-full bg-[#141210] text-brand-white border-t border-bronze/20 font-sans overflow-hidden"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Upper Tier: Prominent Editorial Brand Statement & Considered Logo Signature */}
-          <div
-            data-aos="fade-up"
-            className="pt-14 sm:pt-20 pb-12 sm:pb-16 border-b border-bronze/25 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-end"
-          >
-            <div className="md:col-span-8 lg:col-span-9">
-              <span className="block font-sans text-[11px] uppercase tracking-[0.24em] text-champagne-gold mb-4">
-                Kampala &bull; Cakes &amp; Event Styling Since 2014
-              </span>
-              <p className="font-serif font-normal text-2xl sm:text-3xl lg:text-4xl text-brand-white leading-[1.22] tracking-tight max-w-3xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Wing: Solid Dark Atelier Statement & Borderless Contact Ledger */}
+          <div className="lg:col-span-6 px-5 sm:px-10 lg:px-14 xl:px-20 py-12 sm:py-16 flex flex-col justify-between gap-10">
+            <div data-aos="fade-up">
+              <Link
+                to="/"
+                aria-label="Zuena Cakes & Decor Home"
+                className="inline-block mb-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold rounded"
+              >
+                <img
+                  src="/z.png"
+                  alt="Zuena Cakes & Decor Logo"
+                  className="h-12 sm:h-14 w-auto object-contain block"
+                />
+              </Link>
+              <p className="font-serif font-normal text-2xl sm:text-3xl text-brand-white leading-snug max-w-md">
                 Making Kampala&rsquo;s celebrations sweeter since 2014.{' '}
                 <span className="text-primary-gold">
                   Custom cakes and decorations for all occasions.
@@ -253,41 +265,16 @@ export default function PublicLayout() {
               </p>
             </div>
 
-            <div className="md:col-span-4 lg:col-span-3 flex flex-col items-start md:items-end justify-end">
-              <Link
-                to="/"
-                aria-label="Zuena Cakes & Decor Home"
-                className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold rounded"
-              >
-                <img
-                  src="/z.png"
-                  alt="Zuena Cakes & Decor Logo"
-                  className="h-14 sm:h-16 w-auto object-contain block"
-                />
-              </Link>
-              <span className="font-serif italic text-xs text-gray-400 mt-2">
-                Artisanal Bakery &amp; Event Atelier
-              </span>
-            </div>
-          </div>
-
-          {/* Middle Tier: Asymmetrical 12-Column Navigation & Contact Ledger */}
-          <div
-            data-aos="fade-up"
-            data-aos-delay="120"
-            className="py-10 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-start"
-          >
-            {/* Cols 1-5: Kampala Atelier Contact Ledger */}
-            <div className="md:col-span-5">
+            <div data-aos="fade-up" data-aos-delay="80">
               <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-primary-gold mb-4">
                 Atelier &amp; Enquiries
               </h2>
-              <dl className="divide-y divide-bronze/20 border-y border-bronze/20 text-xs sm:text-sm">
-                <div className="py-3 flex items-baseline justify-between gap-4">
+              <dl className="space-y-3 text-xs sm:text-sm max-w-md">
+                <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-gray-400 font-normal">Location</dt>
                   <dd className="text-brand-white text-right">Kiwatule Rd, Kampala, Uganda</dd>
                 </div>
-                <div className="py-3 flex items-baseline justify-between gap-4">
+                <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-gray-400 font-normal">Telephone</dt>
                   <dd className="text-right">
                     <a
@@ -298,7 +285,7 @@ export default function PublicLayout() {
                     </a>
                   </dd>
                 </div>
-                <div className="py-3 flex items-baseline justify-between gap-4">
+                <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-gray-400 font-normal">Email</dt>
                   <dd className="text-right">
                     <a
@@ -311,58 +298,78 @@ export default function PublicLayout() {
                 </div>
               </dl>
             </div>
-
-            {/* Cols 7-9: Celebration Cakes Navigation */}
-            <nav
-              aria-label="Footer Celebration Cakes Navigation"
-              className="md:col-span-3 md:col-start-7"
-            >
-              <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-primary-gold mb-4">
-                Celebration Cakes
-              </h2>
-              <ul className="space-y-2.5 text-xs sm:text-sm">
-                {footerCakeLinks.map((item) => (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      className="text-gray-300 hover:text-gold-highlight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold rounded py-0.5 inline-block"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            {/* Cols 10-12: Event Decoration Navigation */}
-            <nav
-              aria-label="Footer Event Styling Navigation"
-              className="md:col-span-3"
-            >
-              <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-primary-gold mb-4">
-                Event Styling &amp; Decor
-              </h2>
-              <ul className="space-y-2.5 text-xs sm:text-sm">
-                {footerDecorLinks.map((item) => (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      className="text-gray-300 hover:text-gold-highlight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold rounded py-0.5 inline-block"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
           </div>
 
-          {/* Bottom Tier: Restrained Colophon */}
-          <div className="py-6 border-t border-bronze/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-gray-400">
-            <p>&copy; 2026 Zuena Cakes &amp; Decor. All rights reserved.</p>
-            <p className="text-gray-500 text-center sm:text-right">
-              Order and enquiry requests are reviewed directly by staff to confirm date availability and bespoke options.
-            </p>
+          {/* Right Wing: Atmospheric Candlelit Table Backdrop & Navigation */}
+          <div className="lg:col-span-6 relative px-5 sm:px-10 lg:px-14 xl:px-20 py-12 sm:py-16 flex flex-col justify-between gap-10 overflow-hidden bg-[#181512]">
+            <img
+              src={goldTableSettingImg}
+              alt="Candlelit reception table setting with gold-rimmed glass chargers and florals"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-[#141210] to-transparent pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="lg:hidden absolute top-0 inset-x-0 h-20 bg-gradient-to-b from-[#141210] to-transparent pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#141210]/95 via-[#141210]/65 to-[#141210]/80 pointer-events-none"
+            />
+
+            <div
+              data-aos="fade-up"
+              data-aos-delay="120"
+              className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-8 pt-1"
+            >
+              <nav aria-label="Footer Celebration Cakes Navigation">
+                <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-primary-gold mb-4">
+                  Celebration Cakes
+                </h2>
+                <ul className="space-y-2.5 text-xs sm:text-sm">
+                  {footerCakeLinks.map((item) => (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        className="text-gray-200 hover:text-gold-highlight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold rounded py-0.5 inline-block"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <nav aria-label="Footer Event Styling Navigation">
+                <h2 className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-primary-gold mb-4">
+                  Event Styling &amp; Decor
+                </h2>
+                <ul className="space-y-2.5 text-xs sm:text-sm">
+                  {footerDecorLinks.map((item) => (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        className="text-gray-200 hover:text-gold-highlight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold rounded py-0.5 inline-block"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            <div className="relative z-10 text-xs text-gray-300 space-y-2">
+              <p className="font-serif italic text-champagne-gold">
+                Artisanal Bakery &amp; Event Atelier &bull; Kampala
+              </p>
+              <p className="text-[11px] text-gray-400 leading-relaxed">
+                &copy; 2026 Zuena Cakes &amp; Decor. All rights reserved.
+              </p>
+            </div>
           </div>
         </div>
       </footer>
@@ -372,7 +379,7 @@ export default function PublicLayout() {
         type="button"
         onClick={scrollToTop}
         aria-label="Back to top"
-        className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#141210]/90 backdrop-blur-xs border border-primary-gold/70 text-primary-gold hover:bg-primary-gold hover:text-[#141210] shadow-[0_8px_28px_rgba(0,0,0,0.65)] flex items-center justify-center transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#141210] ${
+        className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60] w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#141210] border border-primary-gold/70 text-primary-gold hover:bg-primary-gold hover:text-[#141210] shadow-lg flex items-center justify-center transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#141210] ${
           showBackToTop
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-4 pointer-events-none'

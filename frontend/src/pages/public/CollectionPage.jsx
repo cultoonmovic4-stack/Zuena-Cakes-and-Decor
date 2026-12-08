@@ -14,32 +14,37 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
 
   // Resolve optional occasion sub-route
   const occasionSlug = params.occasion
+  const routeKey = `${categoryKey}:${occasionSlug || ''}`
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey)
+
+  if (prevRouteKey !== routeKey) {
+    setPrevRouteKey(routeKey)
+    if (activeModalIndex !== null) {
+      setActiveModalIndex(null)
+    }
+  }
+
   const activeOccasion = useMemo(() => {
     if (!occasionSlug) return null
     return config.occasions.find((o) => o.slug === occasionSlug) || null
   }, [config.occasions, occasionSlug])
 
-  // Filter products for this category (with optional test/demo scaling for verification)
+  // Smoothly bring the filtered collection / commission section into view when an occasion is chosen
+  useEffect(() => {
+    if (!occasionSlug) return
+    const timer = window.setTimeout(() => {
+      document.getElementById('complete-collection')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }, 60)
+    return () => window.clearTimeout(timer)
+  }, [occasionSlug])
+
+  // Filter products for this category
   const categoryProducts = useMemo(() => {
-    const prods = cakeProducts.filter(config.categoryFilter)
-    const demoCount = parseInt(searchParams.get('demoCount'), 10)
-    if (!isNaN(demoCount) && demoCount > prods.length) {
-      const expanded = [...prods]
-      let counter = prods.length + 1
-      while (expanded.length < demoCount) {
-        const base = prods[expanded.length % prods.length]
-        expanded.push({
-          ...base,
-          id: `${base.id}-demo-${counter}`,
-          name: `${base.name} (Archive Edition ${counter})`,
-          slug: base.slug,
-        })
-        counter++
-      }
-      return expanded
-    }
-    return prods
-  }, [config, searchParams])
+    return cakeProducts.filter(config.categoryFilter)
+  }, [config])
 
   // Filter products if an occasion is active
   const filteredProducts = useMemo(() => {
@@ -124,47 +129,51 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
   return (
     <div className="w-full bg-[#141210] text-brand-white font-sans selection:bg-primary-gold selection:text-dark-canvas overflow-x-hidden">
       {/* ===================================================================
-          SCENE 1: CINEMATIC OPENING
-          Full-width, immersive cake photography with category typography
+          SCENE 1: THE EXHIBITION LEDGER OPENING
+          Full-bleed atmospheric stage with balanced vertical framing & ledger
           =================================================================== */}
       <section
         aria-label={`${config.title} Collection Opening Scene`}
-        className="relative w-full min-h-[580px] lg:min-h-[660px] flex items-center bg-[#141210] border-b border-bronze/25 px-4 sm:px-6 lg:px-12 py-12 lg:py-20 overflow-hidden"
+        className="relative w-full min-h-[calc(100svh-5rem)] flex items-center bg-[#141210] px-4 sm:px-6 lg:px-12 py-16 sm:py-24 lg:py-28 overflow-hidden"
       >
-        {/* Subtle atmospheric vignette */}
+        <img
+          src={activeOccasion ? activeOccasion.image : config.heroImage}
+          alt={activeOccasion ? activeOccasion.alt : config.heroAlt}
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-60"
+        />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-radial from-transparent via-[#141210]/60 to-[#141210] pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#141210]/95 via-[#141210]/65 to-[#141210]/90 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#141210]/70 via-transparent to-[#141210] pointer-events-none"
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* Left Column: Category Identity & Typography */}
-          <div className="lg:col-span-6 flex flex-col justify-center text-left">
-            {/* Breadcrumbs */}
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 mb-3 text-xs font-mono text-gray-400">
+        <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Column: Breadcrumb, Category Identity & Actions */}
+          <div className="lg:col-span-7 flex flex-col justify-center text-left">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 mb-5 text-xs font-sans tracking-[0.14em] uppercase text-gray-400">
               <Link to="/creations" className="hover:text-primary-gold transition-colors">
                 Our Creations
               </Link>
-              <span>/</span>
-              <Link to={config.route} className="text-champagne-gold hover:text-white transition-colors">
+              <span aria-hidden="true" className="text-primary-gold/50">/</span>
+              <Link to={config.route} className="text-champagne-gold hover:text-brand-white transition-colors">
                 {config.title}
               </Link>
               {activeOccasion && (
                 <>
-                  <span>/</span>
+                  <span aria-hidden="true" className="text-primary-gold/50">/</span>
                   <span className="text-primary-gold truncate max-w-[200px]">{activeOccasion.title}</span>
                 </>
               )}
             </nav>
 
-            <div className="flex items-center gap-3 mb-4">
-              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-primary-gold font-semibold">
-                {activeOccasion ? `${config.title} &mdash; ${activeOccasion.title}` : config.overline}
-              </span>
-              <span className="w-12 h-[1px] bg-primary-gold/60" />
-            </div>
+            <p className="text-xs font-sans uppercase tracking-[0.28em] text-primary-gold mb-4">
+              {activeOccasion ? `${config.title} — ${activeOccasion.title}` : config.overline}
+            </p>
 
-            <h1 className="font-serif font-normal text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#F7EBD9] leading-[1.02] tracking-tight mb-4 sm:mb-6">
+            <h1 className="font-serif font-normal text-4xl sm:text-6xl lg:text-7xl text-brand-white leading-[1.06] tracking-tight mb-6">
               {activeOccasion ? (
                 <>
                   <span className="block">{activeOccasion.title}</span>
@@ -172,13 +181,13 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
                 </>
               ) : (
                 <>
-                  {config.title} <br />
+                  {config.title}{' '}
                   <span className="italic text-primary-gold font-normal">{config.italicTitle}</span>
                 </>
               )}
             </h1>
 
-            <p className="font-serif italic text-lg sm:text-2xl md:text-3xl text-gray-300/90 leading-relaxed max-w-lg mb-8 sm:mb-10 font-light">
+            <p className="text-base sm:text-lg text-gray-200 font-light leading-relaxed max-w-lg mb-9">
               {activeOccasion ? activeOccasion.description : config.tagline}
             </p>
 
@@ -189,10 +198,12 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
                   e.preventDefault()
                   document.getElementById('occasion-discovery')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full border border-primary-gold/70 text-champagne-gold hover:text-[#141210] hover:bg-primary-gold text-xs sm:text-sm font-sans font-semibold tracking-wider uppercase transition-all duration-300 shadow-lg cursor-pointer"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-[0.16em] uppercase transition-colors duration-200 min-h-[44px] cursor-pointer group"
               >
                 <span>Explore Occasions</span>
-                <span aria-hidden="true">&darr;</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-y-0.5">
+                  &darr;
+                </span>
               </a>
 
               <a
@@ -201,49 +212,80 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
                   e.preventDefault()
                   document.getElementById('complete-collection')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className="inline-flex items-center gap-2 text-xs sm:text-sm font-sans uppercase tracking-wider text-gray-400 hover:text-primary-gold transition-colors py-3 px-4"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded border border-primary-gold/50 text-champagne-gold hover:bg-primary-gold/10 hover:border-primary-gold text-xs sm:text-sm font-sans font-medium tracking-[0.14em] uppercase transition-colors duration-200 min-h-[44px]"
               >
-                <span>View Full Collection ({totalItems})</span>
+                <span>View Collection ({totalItems})</span>
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
           </div>
 
-          {/* Right Column: Hero Flagship Photography */}
-          <div className="lg:col-span-6 relative flex items-center justify-center">
-            <div className="relative w-full max-w-md lg:max-w-none aspect-4/5 sm:aspect-1/1 lg:aspect-4/5 rounded-lg overflow-hidden shadow-2xl border border-bronze/35 bg-[#181512]">
-              <img
-                src={activeOccasion ? activeOccasion.image : config.heroImage}
-                alt={activeOccasion ? activeOccasion.alt : config.heroAlt}
-                className="w-full h-full object-cover object-center transform hover:scale-102 transition-transform duration-700 ease-out"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#141210]/40 via-transparent to-transparent pointer-events-none"
-              />
-            </div>
+          {/* Right Column: Quiet Occasion Index */}
+          <div className="lg:col-span-5 lg:justify-self-end w-full max-w-sm lg:pl-8 lg:border-l lg:border-primary-gold/25">
+            <p className="text-[11px] font-sans uppercase tracking-[0.26em] text-champagne-gold mb-5">
+              Curated Occasions
+            </p>
+            <ul className="space-y-4">
+              {config.occasions.map((occ, idx) => {
+                const isSelected = activeOccasion?.id === occ.id
+                return (
+                  <li key={occ.id}>
+                    <Link
+                      to={`/creations/${config.key}/${occ.slug}`}
+                      className={`flex items-baseline justify-between gap-4 text-sm font-sans transition-colors group ${
+                        isSelected
+                          ? 'text-primary-gold font-medium'
+                          : 'text-gray-200 hover:text-primary-gold'
+                      }`}
+                    >
+                      <span>
+                        <span className="text-xs font-mono text-primary-gold/75 mr-3">
+                          0{idx + 1}
+                        </span>
+                        {occ.title}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="text-primary-gold/70 transition-transform duration-200 group-hover:translate-x-1"
+                      >
+                        &rarr;
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+
+            {activeOccasion && (
+              <div className="mt-6 pt-5 border-t border-white/10">
+                <Link
+                  to={config.route}
+                  className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-[0.18em] text-champagne-gold hover:text-primary-gold transition-colors"
+                >
+                  <span aria-hidden="true">&larr;</span>
+                  <span>All {config.title} Occasions</span>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          SCENE 2: OCCASION DISCOVERY
-          Visual photographic links integrated into the editorial composition
+          SCENE 2: THE PANORAMA SHOWCASE (OCCASION DISCOVERY)
+          Wide lead occasion stage followed by clean borderless portraits
           =================================================================== */}
       <section
         id="occasion-discovery"
         aria-label={`${config.title} Occasion Discovery`}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 border-b border-bronze/20"
+        className="scroll-mt-24 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-20 sm:py-28 lg:py-32"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 sm:mb-20">
           <div>
-            <div className="flex items-center gap-3 mb-2.5">
-              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.26em] text-primary-gold font-semibold">
-                Occasion Discovery &mdash;
-              </span>
-              <span className="w-10 h-[1px] bg-primary-gold/40" />
-            </div>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#F7EBD9] leading-tight">
+            <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+              {config.romanNumeral} &mdash; {config.occasions.length} Occasions
+            </p>
+            <h2 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white leading-tight">
               Curated by <span className="italic text-primary-gold">Celebration</span>
             </h2>
           </div>
@@ -251,7 +293,7 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
           {activeOccasion && (
             <Link
               to={config.route}
-              className="mt-4 md:mt-0 inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-champagne-gold hover:text-white border-b border-primary-gold/40 pb-1 self-start md:self-auto"
+              className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-[0.18em] text-champagne-gold hover:text-primary-gold transition-colors self-start md:self-auto"
             >
               <span>View All {config.title} Pieces</span>
               <span aria-hidden="true">&times;</span>
@@ -259,498 +301,93 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
           )}
         </div>
 
-        {/* Editorial Composition for Wedding Collection (4 Occasions) */}
-        {config.key === 'wedding' ? (
-          <div className="space-y-6 sm:space-y-8">
-            {/* Upper Spread: Dominant Wedding Receptions (7 cols) + Engagements Study (5 cols) */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-stretch">
-              {/* 1. Dominant Photographic Presentation: Wedding Receptions */}
-              {(() => {
-                const occasion = config.occasions.find((o) => o.slug === 'wedding-receptions') || config.occasions[2]
-                const isSelected = activeOccasion?.slug === occasion.slug
-                return (
-                  <Link
-                    key={occasion.id}
-                    to={`${config.route}/${occasion.slug}`}
-                    aria-label={`Explore ${occasion.title}`}
-                    className={`group md:col-span-12 lg:col-span-7 relative flex flex-col justify-between bg-[#181512] rounded-xl overflow-hidden border transition-all duration-300 shadow-xl cursor-pointer ${
-                      isSelected
-                        ? 'border-primary-gold ring-1 ring-primary-gold'
-                        : 'border-bronze/35 hover:border-primary-gold/70'
-                    }`}
-                  >
-                    <div className="relative w-full aspect-4/3 sm:aspect-16/10 lg:aspect-4/3 overflow-hidden bg-[#141210]">
-                      <img
-                        src={occasion.image}
-                        alt={occasion.alt}
-                        className="w-full h-full object-cover object-[center_35%] group-hover:scale-104 transition-transform duration-700 ease-out"
-                        loading="lazy"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#141210]/85 via-transparent to-transparent pointer-events-none"
-                      />
-                      <div className="absolute top-4 left-4 flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-[#141210]/90 border border-primary-gold/40 text-[10px] font-mono uppercase tracking-[0.2em] text-champagne-gold">
-                          Ballroom Flagship
-                        </span>
-                        {isSelected && (
-                          <span className="px-2.5 py-1 rounded-full bg-primary-gold text-dark-canvas text-[10px] font-mono uppercase tracking-wider font-semibold">
-                            Viewing
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary-gold/90 font-semibold block mb-2">
-                          Occasion 01 &mdash; Ballroom Grandeur
-                        </span>
-                        <h3 className="font-serif text-2xl sm:text-3xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors leading-tight mb-3 font-normal">
-                          {occasion.title}
-                        </h3>
-                        <p className="font-sans text-xs sm:text-sm text-gray-300/85 leading-relaxed font-light mb-6">
-                          {occasion.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                        <span>Explore Wedding Receptions</span>
-                        <span aria-hidden="true" className="transform group-hover:translate-x-2 transition-transform">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                )
-              })()}
-
-              {/* 2. Romantic Study: Engagements */}
-              {(() => {
-                const occasion = config.occasions.find((o) => o.slug === 'engagements') || config.occasions[0]
-                const isSelected = activeOccasion?.slug === occasion.slug
-                return (
-                  <Link
-                    key={occasion.id}
-                    to={`${config.route}/${occasion.slug}`}
-                    aria-label={`Explore ${occasion.title}`}
-                    className={`group md:col-span-12 lg:col-span-5 relative flex flex-col justify-between bg-[#181512] rounded-xl overflow-hidden border transition-all duration-300 shadow-xl cursor-pointer ${
-                      isSelected
-                        ? 'border-primary-gold ring-1 ring-primary-gold'
-                        : 'border-bronze/35 hover:border-primary-gold/70'
-                    }`}
-                  >
-                    <div className="relative w-full aspect-16/11 sm:aspect-16/10 lg:aspect-4/3 overflow-hidden bg-[#141210]">
-                      <img
-                        src={occasion.image}
-                        alt={occasion.alt}
-                        className="w-full h-full object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-700 ease-out"
-                        loading="lazy"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#141210]/80 via-transparent to-transparent pointer-events-none"
-                      />
-                      <div className="absolute top-4 left-4 flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-[#141210]/90 border border-bronze/40 text-[10px] font-mono uppercase tracking-[0.2em] text-champagne-gold">
-                          Intimate Promise
-                        </span>
-                        {isSelected && (
-                          <span className="px-2.5 py-1 rounded-full bg-primary-gold text-dark-canvas text-[10px] font-mono uppercase tracking-wider font-semibold">
-                            Viewing
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary-gold/90 font-semibold block mb-2">
-                          Occasion 02 &mdash; Marital Promise
-                        </span>
-                        <h3 className="font-serif text-xl sm:text-2xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors leading-snug mb-2 font-normal">
-                          {occasion.title}
-                        </h3>
-                        <p className="font-sans text-xs text-gray-300/80 leading-relaxed font-light mb-4">
-                          {occasion.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                        <span>Explore Engagements</span>
-                        <span aria-hidden="true" className="transform group-hover:translate-x-1.5 transition-transform">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                )
-              })()}
+        {config.occasions[0] && (
+          <Link
+            to={`${config.route}/${config.occasions[0].slug}`}
+            aria-label={`Explore ${config.occasions[0].title}`}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center mb-20 sm:mb-28 group"
+          >
+            <div className="lg:col-span-7 aspect-[16/10] overflow-hidden bg-[#181512]">
+              <img
+                src={config.occasions[0].image}
+                alt={config.occasions[0].alt}
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-103"
+                loading="lazy"
+              />
             </div>
 
-            {/* Lower Spread: Traditional Weddings (5 cols) & Anniversaries (7 cols) Asymmetric Pair */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-stretch pt-2">
-              {/* 3. Traditional Weddings */}
-              {(() => {
-                const occasion = config.occasions.find((o) => o.slug === 'traditional-weddings') || config.occasions[1]
-                const isSelected = activeOccasion?.slug === occasion.slug
-                return (
-                  <Link
-                    key={occasion.id}
-                    to={`${config.route}/${occasion.slug}`}
-                    aria-label={`Explore ${occasion.title}`}
-                    className={`group md:col-span-12 lg:col-span-5 relative flex flex-col justify-between bg-[#181512] rounded-xl overflow-hidden border transition-all duration-300 shadow-lg cursor-pointer ${
-                      isSelected
-                        ? 'border-primary-gold ring-1 ring-primary-gold'
-                        : 'border-bronze/35 hover:border-primary-gold/70'
-                    }`}
-                  >
-                    <div className="relative w-full aspect-16/10 overflow-hidden bg-[#141210]">
-                      <img
-                        src={occasion.image}
-                        alt={occasion.alt}
-                        className="w-full h-full object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-700 ease-out"
-                        loading="lazy"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#141210]/80 via-transparent to-transparent pointer-events-none"
-                      />
-                      <div className="absolute top-3 left-3 flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#141210]/90 border border-bronze/40 text-[9px] font-mono uppercase tracking-[0.2em] text-champagne-gold">
-                          Customary Heritage
-                        </span>
-                        {isSelected && (
-                          <span className="px-2 py-0.5 rounded-full bg-primary-gold text-dark-canvas text-[9px] font-mono uppercase tracking-wider font-semibold">
-                            Viewing
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary-gold/90 font-semibold block mb-1.5">
-                          Occasion 03 &mdash; Cultural Matrimony
-                        </span>
-                        <h3 className="font-serif text-lg sm:text-xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors leading-snug mb-2 font-normal">
-                          {occasion.title}
-                        </h3>
-                        <p className="font-sans text-xs text-gray-300/80 leading-relaxed font-light mb-4">
-                          {occasion.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                        <span>Explore Traditional</span>
-                        <span aria-hidden="true" className="transform group-hover:translate-x-1.5 transition-transform">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                )
-              })()}
-
-              {/* 4. Anniversaries */}
-              {(() => {
-                const occasion = config.occasions.find((o) => o.slug === 'anniversaries') || config.occasions[3]
-                const isSelected = activeOccasion?.slug === occasion.slug
-                return (
-                  <Link
-                    key={occasion.id}
-                    to={`${config.route}/${occasion.slug}`}
-                    aria-label={`Explore ${occasion.title}`}
-                    className={`group md:col-span-12 lg:col-span-7 relative flex flex-col justify-between bg-[#181512] rounded-xl overflow-hidden border transition-all duration-300 shadow-lg cursor-pointer ${
-                      isSelected
-                        ? 'border-primary-gold ring-1 ring-primary-gold'
-                        : 'border-bronze/35 hover:border-primary-gold/70'
-                    }`}
-                  >
-                    <div className="relative w-full aspect-16/10 overflow-hidden bg-[#141210]">
-                      <img
-                        src={occasion.image}
-                        alt={occasion.alt}
-                        className="w-full h-full object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-700 ease-out"
-                        loading="lazy"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#141210]/80 via-transparent to-transparent pointer-events-none"
-                      />
-                      <div className="absolute top-3 left-3 flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#141210]/90 border border-bronze/40 text-[9px] font-mono uppercase tracking-[0.2em] text-champagne-gold">
-                          Enduring Devotion
-                        </span>
-                        {isSelected && (
-                          <span className="px-2 py-0.5 rounded-full bg-primary-gold text-dark-canvas text-[9px] font-mono uppercase tracking-wider font-semibold">
-                            Viewing
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary-gold/90 font-semibold block mb-1.5">
-                          Occasion 04 &mdash; Devotional Milestone
-                        </span>
-                        <h3 className="font-serif text-lg sm:text-xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors leading-snug mb-2 font-normal">
-                          {occasion.title}
-                        </h3>
-                        <p className="font-sans text-xs text-gray-300/80 leading-relaxed font-light mb-4">
-                          {occasion.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                        <span>Explore Anniversaries</span>
-                        <span aria-hidden="true" className="transform group-hover:translate-x-1.5 transition-transform">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                )
-              })()}
+            <div className="lg:col-span-5">
+              <p className="text-xs font-mono uppercase tracking-[0.24em] text-primary-gold mb-3">
+                01 &mdash; {activeOccasion?.slug === config.occasions[0].slug ? 'Currently Viewing' : 'Lead Occasion'}
+              </p>
+              <h3
+                className={`font-serif font-normal text-3xl sm:text-4xl transition-colors mb-4 ${
+                  activeOccasion?.slug === config.occasions[0].slug
+                    ? 'text-primary-gold'
+                    : 'text-brand-white group-hover:text-primary-gold'
+                }`}
+              >
+                {config.occasions[0].title}
+              </h3>
+              <p className="text-base text-gray-300 font-light leading-relaxed mb-7">
+                {config.occasions[0].description}
+              </p>
+              <span className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-[0.18em] text-champagne-gold group-hover:text-primary-gold">
+                <span>Explore {config.occasions[0].title}</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                  &rarr;
+                </span>
+              </span>
             </div>
-          </div>
-        ) : config.occasions.length === 5 ? (
-          <div className="space-y-6 sm:space-y-8">
-            {/* Upper Spread: Dominant Children's Birthdays (7 cols) + Adult & Milestone Stack (5 cols) */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-stretch">
-              {/* 1. Dominant Photographic Presentation: Children's Birthdays */}
-              {(() => {
-                const occasion = config.occasions[0]
-                const isSelected = activeOccasion?.slug === occasion.slug
-                return (
-                  <Link
-                    key={occasion.id}
-                    to={`${config.route}/${occasion.slug}`}
-                    aria-label={`Explore ${occasion.title}`}
-                    className={`group md:col-span-12 lg:col-span-7 relative flex flex-col justify-between bg-[#181512] rounded-xl overflow-hidden border transition-all duration-300 shadow-xl cursor-pointer ${
-                      isSelected
-                        ? 'border-primary-gold ring-1 ring-primary-gold'
-                        : 'border-bronze/35 hover:border-primary-gold/70'
-                    }`}
-                  >
-                    {/* Dominant Photograph */}
-                    <div className="relative w-full aspect-4/3 sm:aspect-16/10 lg:aspect-4/3 overflow-hidden bg-[#141210]">
-                      <img
-                        src={occasion.image}
-                        alt={occasion.alt}
-                        className="w-full h-full object-cover object-[center_35%] group-hover:scale-104 transition-transform duration-700 ease-out"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#141210]/85 via-transparent to-transparent pointer-events-none"
-                      />
-                      <div className="absolute top-4 left-4 flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-[#141210]/90 border border-primary-gold/40 text-[10px] font-mono uppercase tracking-[0.2em] text-champagne-gold">
-                          Lead Feature
-                        </span>
-                        {isSelected && (
-                          <span className="px-2.5 py-1 rounded-full bg-primary-gold text-dark-canvas text-[10px] font-mono uppercase tracking-wider font-semibold">
-                            Viewing
-                          </span>
-                        )}
-                      </div>
-                    </div>
+          </Link>
+        )}
 
-                    {/* Editorial Content */}
-                    <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-primary-gold font-semibold block mb-2">
-                          Celebration 01 &mdash;
-                        </span>
-                        <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors leading-snug mb-3">
-                          {occasion.title}
-                        </h3>
-                        <p className="font-sans text-xs sm:text-sm text-gray-300/85 leading-relaxed font-light max-w-xl mb-6">
-                          {occasion.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                        <span className="font-semibold">Explore Occasion</span>
-                        <span aria-hidden="true" className="transform group-hover:translate-x-1.5 transition-transform">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                )
-              })()}
-
-              {/* 2 & 3. Two Smaller Carefully Positioned Presentations: Adult & Milestone Birthdays */}
-              <div className="md:col-span-12 lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-6 sm:gap-8">
-                {[config.occasions[1], config.occasions[2]].map((occasion, idx) => {
-                  const isSelected = activeOccasion?.slug === occasion.slug
-                  const occasionNum = idx === 0 ? '02' : '03'
-                  return (
-                    <Link
-                      key={occasion.id}
-                      to={`${config.route}/${occasion.slug}`}
-                      aria-label={`Explore ${occasion.title}`}
-                      className={`group flex-1 relative flex flex-col justify-between bg-[#181512] rounded-xl overflow-hidden border transition-all duration-300 shadow-lg cursor-pointer ${
-                        isSelected
-                          ? 'border-primary-gold ring-1 ring-primary-gold'
-                          : 'border-bronze/35 hover:border-primary-gold/70'
-                      }`}
-                    >
-                      <div className="relative w-full aspect-16/10 sm:aspect-16/9 lg:aspect-16/9 overflow-hidden bg-[#141210]">
-                        <img
-                          src={occasion.image}
-                          alt={occasion.alt}
-                          className="w-full h-full object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 bg-gradient-to-t from-[#141210]/80 via-transparent to-transparent pointer-events-none"
-                        />
-                        {isSelected && (
-                          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-gold text-dark-canvas text-[10px] font-mono uppercase tracking-wider font-semibold">
-                            Viewing
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-                        <div>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary-gold/90 font-semibold block mb-1.5">
-                            Celebration {occasionNum} &mdash;
-                          </span>
-                          <h3 className="font-serif text-lg sm:text-xl lg:text-2xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors leading-snug mb-2">
-                            {occasion.title}
-                          </h3>
-                          <p className="font-sans text-xs text-gray-300/80 leading-relaxed font-light line-clamp-2 mb-4">
-                            {occasion.description}
-                          </p>
-                        </div>
-
-                        <div className="pt-3 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                          <span>Explore Occasion</span>
-                          <span aria-hidden="true" className="transform group-hover:translate-x-1.5 transition-transform">
-                            &rarr;
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Lower Spread: First Birthdays & Surprise Celebrations in Asymmetric Pair */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-stretch pt-2">
-              {[
-                { occasion: config.occasions[3], num: '04', span: 'md:col-span-6 lg:col-span-5' },
-                { occasion: config.occasions[4], num: '05', span: 'md:col-span-6 lg:col-span-7' },
-              ].map(({ occasion, num, span }) => {
-                const isSelected = activeOccasion?.slug === occasion.slug
-                return (
-                  <Link
-                    key={occasion.id}
-                    to={`${config.route}/${occasion.slug}`}
-                    aria-label={`Explore ${occasion.title}`}
-                    className={`group ${span} relative flex flex-col justify-between bg-[#181512] rounded-xl overflow-hidden border transition-all duration-300 shadow-lg cursor-pointer ${
-                      isSelected
-                        ? 'border-primary-gold ring-1 ring-primary-gold'
-                        : 'border-bronze/35 hover:border-primary-gold/70'
-                    }`}
-                  >
-                    <div className="relative w-full aspect-16/10 overflow-hidden bg-[#141210]">
-                      <img
-                        src={occasion.image}
-                        alt={occasion.alt}
-                        className="w-full h-full object-cover object-[center_35%] group-hover:scale-105 transition-transform duration-700 ease-out"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#141210]/80 via-transparent to-transparent pointer-events-none"
-                      />
-                      {isSelected && (
-                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-primary-gold text-dark-canvas text-[10px] font-mono uppercase tracking-wider font-semibold">
-                          Viewing
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary-gold/90 font-semibold block mb-1.5">
-                          Celebration {num} &mdash;
-                        </span>
-                        <h3 className="font-serif text-lg sm:text-xl lg:text-2xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors leading-snug mb-2">
-                          {occasion.title}
-                        </h3>
-                        <p className="font-sans text-xs text-gray-300/80 leading-relaxed font-light line-clamp-2 mb-4">
-                          {occasion.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                        <span>Explore Occasion</span>
-                        <span aria-hidden="true" className="transform group-hover:translate-x-1.5 transition-transform">
-                          &rarr;
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-        ) : (
-          /* Standard Editorial Grid for other categories */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {config.occasions.map((occasion) => {
+        {config.occasions.length > 1 && (
+          <div
+            className={`grid grid-cols-1 gap-12 lg:gap-14 ${
+              config.occasions.length === 2
+                ? 'max-w-xl'
+                : config.occasions.length === 4
+                  ? 'sm:grid-cols-2 lg:grid-cols-3'
+                  : 'sm:grid-cols-2'
+            }`}
+          >
+            {config.occasions.slice(1).map((occasion, idx) => {
               const isSelected = activeOccasion?.slug === occasion.slug
               return (
                 <Link
                   key={occasion.id}
                   to={`${config.route}/${occasion.slug}`}
-                  className={`group relative flex flex-col bg-[#181512] rounded-lg overflow-hidden border transition-all duration-300 shadow-lg ${
-                    isSelected
-                      ? 'border-primary-gold ring-1 ring-primary-gold'
-                      : 'border-bronze/35 hover:border-primary-gold/70'
-                  }`}
+                  aria-label={`Explore ${occasion.title}`}
+                  className="group block"
                 >
-                  <div className="relative w-full aspect-16/10 overflow-hidden bg-[#141210]">
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#181512] mb-5">
                     <img
                       src={occasion.image}
                       alt={occasion.alt}
-                      className="w-full h-full object-cover object-[center_30%] group-hover:scale-105 transition-transform duration-700 ease-out"
+                      className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-103"
+                      loading="lazy"
                     />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-transparent to-transparent pointer-events-none"
-                    />
-                    {isSelected && (
-                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded bg-primary-gold text-dark-canvas text-[10px] font-mono uppercase tracking-wider font-semibold">
-                        Viewing
-                      </span>
-                    )}
                   </div>
-
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-serif text-lg sm:text-xl text-[#F7EBD9] group-hover:text-primary-gold transition-colors mb-2">
-                        {occasion.title}
-                      </h3>
-                      <p className="font-sans text-xs text-gray-300/80 leading-relaxed font-light line-clamp-2 mb-4">
-                        {occasion.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-bronze/25 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-champagne-gold group-hover:text-primary-gold">
-                      <span>Explore Occasion</span>
-                      <span aria-hidden="true" className="transform group-hover:translate-x-1 transition-transform">
-                        &rarr;
-                      </span>
-                    </div>
-                  </div>
+                  <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-primary-gold/80 mb-1.5">
+                    0{idx + 2}
+                    {isSelected ? ' — Viewing' : ''}
+                  </p>
+                  <h3
+                    className={`font-serif font-normal text-2xl transition-colors mb-1.5 ${
+                      isSelected
+                        ? 'text-primary-gold'
+                        : 'text-brand-white group-hover:text-primary-gold'
+                    }`}
+                  >
+                    {occasion.title}
+                  </h3>
+                  <span className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-[0.16em] text-champagne-gold/85 group-hover:text-primary-gold">
+                    <span>Explore</span>
+                    <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                      &rarr;
+                    </span>
+                  </span>
                 </Link>
               )
             })}
@@ -759,463 +396,242 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
       </section>
 
       {/* ===================================================================
-          SCENE 3: FEATURED CREATION — EDITORIAL SPOTLIGHT
-          Standalone magazine feature spotlighting the category flagship piece
+          SCENE 3: THE THREE-COLUMN MUSEUM FOLIO (FEATURED SPOTLIGHT)
+          Exhibition metadata plaque left, tall clean cake center, action right
           =================================================================== */}
       {featuredCake && !activeOccasion && (
         <section
           id="featured-spotlight"
           aria-label={`Featured Creation Spotlight: ${featuredCake.name}`}
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-28 border-b border-bronze/25"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-20 sm:py-28 lg:py-32"
         >
-          {/* Section Overline */}
-          <div className="flex items-center justify-between gap-4 mb-8 sm:mb-12">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-primary-gold font-semibold">
-                Curator&apos;s Spotlight &mdash; {config.romanNumeral}
-              </span>
-              <span aria-hidden="true" className="w-12 h-[1px] bg-primary-gold/40" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-3 space-y-6 order-2 lg:order-1">
+              <div>
+                <p className="text-[11px] font-sans uppercase tracking-[0.24em] text-primary-gold mb-1">
+                  Edition
+                </p>
+                <p className="text-sm text-brand-white font-light">
+                  {config.romanNumeral} Flagship
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-sans uppercase tracking-[0.24em] text-primary-gold mb-1">
+                  Architecture
+                </p>
+                <p className="text-sm text-brand-white font-light">
+                  {featuredCake.tiersDisplay || `${featuredCake.tiers} Tiers`}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-sans uppercase tracking-[0.24em] text-primary-gold mb-1">
+                  Guest Scale
+                </p>
+                <p className="text-sm text-brand-white font-light">{featuredCake.servings}</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-sans uppercase tracking-[0.24em] text-primary-gold mb-1">
+                  Estimate
+                </p>
+                <p className="font-serif text-2xl text-primary-gold">
+                  {featuredCake.priceDisplay}
+                </p>
+              </div>
             </div>
-            <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-wider text-gray-400">
-              Signature Patisserie
-            </span>
-          </div>
 
-          {/* Asymmetric Editorial Spread */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-            {/* Left: Dominant Exhibition Photography */}
-            <div className="lg:col-span-7">
-              <div
+            <div className="lg:col-span-5 order-1 lg:order-2">
+              <button
+                type="button"
                 onClick={() => openLightbox(featuredCake)}
-                className="group relative w-full aspect-4/3 sm:aspect-16/11 lg:aspect-4/3 rounded-xl overflow-hidden bg-[#181512] border border-bronze/40 hover:border-primary-gold/70 transition-all duration-500 shadow-2xl cursor-pointer"
-                role="button"
-                tabIndex={0}
                 aria-label={`Preview full image of ${featuredCake.name}`}
+                className="block w-full max-w-md mx-auto aspect-[3/4] overflow-hidden bg-[#181512] group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold"
               >
                 <img
                   src={featuredCake.image}
                   alt={featuredCake.alt}
-                  className="w-full h-full object-cover object-[center_35%] group-hover:scale-104 transition-transform duration-700 ease-out"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-103"
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-transparent to-transparent pointer-events-none"
-                />
-
-                {/* Floating Exhibition Corner Badge */}
-                <div className="absolute top-4 left-4">
-                  <span className="px-3.5 py-1.5 rounded-full bg-[#141210]/90 backdrop-blur-xs border border-primary-gold/50 text-[10px] font-mono uppercase tracking-[0.2em] text-champagne-gold font-semibold shadow-md">
-                    Featured Exhibition Piece
-                  </span>
-                </div>
-              </div>
+              </button>
             </div>
 
-            {/* Right: Balanced Editorial Narrative & Specifications */}
-            <div className="lg:col-span-5 flex flex-col justify-between">
-              <div>
-                {/* Occasion / Classification Badge */}
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-primary-gold font-semibold block mb-2.5">
-                  {featuredCake.categoryLabel || config.title} Patisserie
+            <div className="lg:col-span-4 order-3">
+              <p className="text-xs font-sans uppercase tracking-[0.26em] text-champagne-gold mb-3">
+                Curator&apos;s Spotlight
+              </p>
+              <h2 className="font-serif font-normal text-3xl sm:text-4xl text-brand-white leading-[1.12] mb-5">
+                <Link
+                  to={`/creations/${featuredCake.slug}`}
+                  className="hover:text-primary-gold transition-colors"
+                >
+                  {featuredCake.name}
+                </Link>
+              </h2>
+              <p className="text-base text-gray-300 font-light leading-relaxed mb-8">
+                {featuredCake.summary || featuredCake.description}
+              </p>
+              <Link
+                to={`/creations/${featuredCake.slug}`}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-[0.16em] uppercase transition-colors duration-200 min-h-[44px] group"
+              >
+                <span>View Details</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                  &rarr;
                 </span>
-
-                {/* Monumental Headline */}
-                <h3 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#F7EBD9] leading-[1.08] tracking-tight mb-4">
-                  <Link
-                    to={`/creations/${featuredCake.slug}`}
-                    className="hover:text-primary-gold transition-colors"
-                  >
-                    {featuredCake.name}
-                  </Link>
-                </h3>
-
-                {/* Editorial Hairline Separator */}
-                <div aria-hidden="true" className="flex items-center gap-3 my-4">
-                  <span className="w-10 h-[1px] bg-primary-gold/50" />
-                  <span className="text-primary-gold text-xs leading-none">✦</span>
-                  <span className="w-16 h-[1px] bg-primary-gold/30" />
-                </div>
-
-                {/* Authentic Editorial Description */}
-                <p className="font-sans text-xs sm:text-sm lg:text-base text-gray-300/85 leading-relaxed font-light mb-6 sm:mb-8">
-                  {featuredCake.description || featuredCake.summary}
-                </p>
-
-                {/* Craftsmanship Specifications Strip */}
-                <div className="grid grid-cols-2 gap-4 py-4 border-y border-bronze/25 mb-6 sm:mb-8 font-sans">
-                  <div>
-                    <span className="block text-[10px] font-mono uppercase tracking-wider text-gray-400 mb-1">
-                      Guest Capacity
-                    </span>
-                    <span className="font-serif text-base sm:text-lg text-brand-white font-medium">
-                      {featuredCake.servings}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="block text-[10px] font-mono uppercase tracking-wider text-gray-400 mb-1">
-                      Tier Architecture
-                    </span>
-                    <span className="font-serif text-base sm:text-lg text-brand-white font-medium">
-                      {featuredCake.tiersDisplay || `${featuredCake.tiers} Tiers`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Pricing & Call to Action */}
-              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span className="block text-[10px] font-mono uppercase tracking-wider text-gray-400 mb-0.5">
-                    Starting Estimate
-                  </span>
-                  <span className="font-serif text-2xl sm:text-3xl text-primary-gold font-semibold">
-                    {featuredCake.priceDisplay}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Link
-                    to={`/creations/${featuredCake.slug}`}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-primary-gold text-dark-canvas hover:bg-gold-highlight text-xs font-sans font-semibold tracking-wider uppercase transition-all duration-300 shadow-lg cursor-pointer"
-                  >
-                    <span>View Details</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </Link>
-                </div>
-              </div>
+              </Link>
             </div>
           </div>
         </section>
       )}
 
       {/* ===================================================================
-          SCENE 4: COMPLETE COLLECTION — CURATED EDITORIAL GALLERY
-          Art-directed cake exhibition with lead & supporting compositions,
-          varied visual rhythm, and scalable pagination (pageSize = 8).
+          SCENE 4: THE MATTE ATELIER PLINTHS (COMPLETE COLLECTION)
+          Clean square plates resting in borderless matte #181512 surfaces
           =================================================================== */}
       <section
         id="complete-collection"
         aria-label={`${config.title} Complete Collection`}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 border-t border-bronze/20"
+        className="scroll-mt-24 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-20 sm:py-28 lg:py-32"
       >
         {/* Curated Editorial Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-primary-gold font-semibold">
-                {activeOccasion ? activeOccasion.title : 'Catalogue Archive'} &mdash; Chapter II
-              </span>
-              <span className="w-12 h-[1px] bg-primary-gold/40" />
-            </div>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#F7EBD9] leading-tight font-normal">
-              {activeOccasion ? activeOccasion.title : 'Complete'}{' '}
-              <span className="italic text-primary-gold font-serif">Collection</span>
-            </h2>
-            <p className="mt-3 text-xs sm:text-sm text-gray-300/75 font-sans leading-relaxed">
-              Every creation in our permanent archive is scratch-baked with premium ingredients and customized to your celebration&rsquo;s palette, tier requirements, and guest capacity.
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14 sm:mb-20">
+          <div>
+            <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-3">
+              {activeOccasion ? activeOccasion.title : 'Archive'} &mdash; {config.romanNumeral}
             </p>
+            <h2 className="font-serif font-normal text-3xl sm:text-5xl text-brand-white leading-tight">
+              {activeOccasion ? activeOccasion.title : 'Complete'}{' '}
+              <span className="italic text-primary-gold">Collection</span>
+            </h2>
           </div>
 
-          <div className="shrink-0 flex items-center gap-2 px-3.5 py-1.5 rounded-sm border border-bronze/30 bg-[#181512]/60 font-mono text-xs text-champagne-gold/80 tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-gold/80" />
-            <span>
+          <div className="flex flex-wrap items-center gap-5">
+            {activeOccasion && (
+              <Link
+                to={config.route}
+                className="text-xs font-sans uppercase tracking-[0.18em] text-champagne-gold hover:text-primary-gold transition-colors"
+              >
+                All {config.title} &times;
+              </Link>
+            )}
+            <p className="text-xs font-mono uppercase tracking-[0.2em] text-champagne-gold/80">
               {filteredProducts.length === 0
-                ? '0 Creations'
-                : `Exhibition ${String((currentPage - 1) * pageSize + 1).padStart(2, '0')}\u2013${String(
+                ? '00 Creations'
+                : `${String((currentPage - 1) * pageSize + 1).padStart(2, '0')}–${String(
                     Math.min(currentPage * pageSize, totalItems)
-                  ).padStart(2, '0')} of ${String(totalItems).padStart(2, '0')}`}
-            </span>
+                  ).padStart(2, '0')} of ${String(totalItems).padStart(2, '0')} Creations`}
+            </p>
           </div>
         </div>
 
-        {/* Empty Occasion Collection Handling (Preserved bespoke commission invitation) */}
+        {/* Empty Occasion Collection Handling */}
         {filteredProducts.length === 0 ? (
-          <div className="py-16 px-6 max-w-2xl mx-auto text-center bg-[#181512] border border-bronze/35 rounded-sm shadow-2xl">
-            <span className="font-mono text-xs uppercase tracking-[0.26em] text-primary-gold font-semibold block mb-3">
+          <div className="py-16 sm:py-24 max-w-2xl mx-auto text-center">
+            <p className="text-xs font-sans uppercase tracking-[0.26em] text-primary-gold mb-4">
               Bespoke Commission
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-[#F7EBD9] mb-4 font-normal">
+            </p>
+            <h3 className="font-serif font-normal text-3xl sm:text-4xl text-brand-white mb-5 leading-tight">
               Individually Envisioned for Your Celebration
             </h3>
-            <p className="font-sans text-xs sm:text-sm text-gray-300/85 leading-relaxed font-light mb-8 max-w-lg mx-auto">
-              We do not list pre-designed catalogue pieces for this specific occasion because every piece is envisioned
-              collaboratively around your unique theme, guest count, and venue style.
+            <p className="font-sans text-base text-gray-300 leading-relaxed font-light mb-9 max-w-lg mx-auto">
+              Every cake for this occasion is designed collaboratively around your theme, guest count, and venue style.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 to="/custom-cake"
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-primary-gold text-dark-canvas hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-wider uppercase transition-all shadow-lg"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded bg-primary-gold text-[#141210] hover:bg-gold-highlight text-xs sm:text-sm font-sans font-semibold tracking-[0.16em] uppercase transition-colors min-h-[44px] group"
               >
                 <span>Request a Custom Cake</span>
-                <span aria-hidden="true">&rarr;</span>
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                  &rarr;
+                </span>
               </Link>
               <Link
                 to={config.route}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-bronze/40 text-champagne-gold hover:text-white text-xs sm:text-sm font-sans tracking-wider uppercase transition-colors"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded border border-primary-gold/50 text-champagne-gold hover:bg-primary-gold/10 hover:border-primary-gold text-xs sm:text-sm font-sans font-medium tracking-[0.14em] uppercase transition-colors min-h-[44px]"
               >
                 <span>View All {config.title} Cakes</span>
               </Link>
             </div>
           </div>
         ) : (
-          /* Art-Directed Curated Editorial Gallery */
-          <div className="space-y-12 sm:space-y-16">
-            {/* Primary Asymmetric Suite: Lead Creation + Supporting Stack */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-              {/* Lead Product (Index 0 on page) — Expansive Exhibition Feature */}
-              {paginatedProducts[0] && (
-                <div className={`${paginatedProducts.length > 1 ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl mx-auto'}`}>
-                  <article className="group h-full flex flex-col bg-[#181512]/70 border border-bronze/30 hover:border-primary-gold/60 rounded-sm overflow-hidden transition-all duration-300 shadow-xl">
-                    {/* Exhibition Frame */}
-                    <div
-                      onClick={() => openLightbox(paginatedProducts[0])}
-                      className="relative w-full aspect-4/3 sm:aspect-16/11 overflow-hidden bg-[#141210] cursor-pointer"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Preview ${paginatedProducts[0].name} in Exhibition Lightbox`}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          openLightbox(paginatedProducts[0])
-                        }
-                      }}
-                    >
-                      <img
-                        src={paginatedProducts[0].image}
-                        alt={paginatedProducts[0].alt}
-                        className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-700 ease-out"
-                        loading="lazy"
-                      />
-                      {/* Floating Gallery Badge */}
-                      <div className="absolute top-3.5 left-3.5 px-2.5 py-1 bg-[#141210]/85 border border-primary-gold/35 rounded-xs backdrop-blur-xs">
-                        <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary-gold font-medium">
-                          Gallery Lead Piece
-                        </span>
-                      </div>
-                    </div>
+          <div>
+            {/* Matte Atelier Plinths Grid — balanced rows across all collection sizes */}
+            <div
+              className={`grid grid-cols-1 ${
+                paginatedProducts.length === 1
+                  ? 'max-w-md'
+                  : paginatedProducts.length % 4 === 0
+                    ? 'sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-9'
+                    : paginatedProducts.length === 5
+                      ? 'sm:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-10'
+                      : paginatedProducts.length % 2 === 0
+                        ? 'sm:grid-cols-2 gap-10 lg:gap-12'
+                        : 'sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12'
+              }`}
+            >
+              {paginatedProducts.map((cake, idx) => {
+                const fiveGridSpan =
+                  paginatedProducts.length === 5
+                    ? idx < 2
+                      ? 'lg:col-span-3'
+                      : 'lg:col-span-2'
+                    : ''
+                const isFourCol = paginatedProducts.length % 4 === 0
 
-                    {/* Lead Content & Specifications */}
-                    <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between text-xs font-mono text-gray-400 mb-2">
-                          <span className="uppercase tracking-wider text-champagne-gold/80">
-                            {paginatedProducts[0].cakeType || paginatedProducts[0].categoryLabel}
-                          </span>
-                          <span className="tracking-wide text-gray-300/80">{paginatedProducts[0].servings}</span>
-                        </div>
-
-                        <h3 className="font-serif text-2xl sm:text-3xl text-brand-white group-hover:text-primary-gold transition-colors leading-snug mb-3 font-normal">
-                          <Link to={`/creations/${paginatedProducts[0].slug}`}>
-                            {paginatedProducts[0].name}
-                          </Link>
-                        </h3>
-
-                        {paginatedProducts[0].summary && (
-                          <p className="text-xs sm:text-sm text-gray-300/80 font-sans line-clamp-2 leading-relaxed mb-5 font-light">
-                            {paginatedProducts[0].summary}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Pricing & CTA */}
-                      <div className="pt-4 border-t border-bronze/25 flex items-center justify-between gap-4">
-                        <div>
-                          <span className="block text-[9px] font-mono uppercase tracking-widest text-gray-400">
-                            Starting Estimate
-                          </span>
-                          <span className="font-serif text-xl sm:text-2xl text-primary-gold font-normal">
-                            {paginatedProducts[0].priceDisplay}
-                          </span>
-                        </div>
-
-                        <Link
-                          to={`/creations/${paginatedProducts[0].slug}`}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-gold text-dark-canvas hover:bg-gold-highlight text-xs font-sans font-semibold tracking-wider uppercase transition-all shadow-md shrink-0"
-                        >
-                          <span>View Details</span>
-                          <span aria-hidden="true">&rarr;</span>
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                </div>
-              )}
-
-              {/* Supporting Products Stack (Indices 1 and 2 on page) */}
-              {paginatedProducts.length > 1 && (
-                <div className="lg:col-span-5 flex flex-col justify-between gap-6">
-                  {paginatedProducts.slice(1, 3).map((cake, sIdx) => (
-                    <article
-                      key={cake.id}
-                      className="group flex-1 flex flex-col sm:flex-row items-center gap-4 p-4 bg-[#181512]/60 hover:bg-[#181512] border border-bronze/25 hover:border-primary-gold/50 rounded-sm transition-all duration-300 shadow-md"
-                    >
-                      {/* Compact Exhibition Frame */}
-                      <div
+                return (
+                  <article
+                    key={cake.id}
+                    className={`${fiveGridSpan} group flex flex-col justify-between bg-[#181512] ${
+                      isFourCol ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+                    } transition-colors hover:bg-[#1E1A16]`}
+                  >
+                    <div>
+                      <button
+                        type="button"
                         onClick={() => openLightbox(cake)}
-                        className="relative w-full sm:w-36 lg:w-40 aspect-square rounded-xs overflow-hidden shrink-0 bg-[#141210] cursor-pointer"
-                        role="button"
-                        tabIndex={0}
                         aria-label={`Preview ${cake.name} in Exhibition Lightbox`}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            openLightbox(cake)
-                          }
-                        }}
+                        className="block w-full aspect-square overflow-hidden bg-[#141210] mb-5 sm:mb-6 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold"
                       >
                         <img
                           src={cake.image}
                           alt={cake.alt}
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-103"
                           loading="lazy"
                         />
-                        <div className="absolute bottom-2 left-2 px-1.5 py-0.5 bg-[#141210]/85 border border-bronze/40 rounded-xs">
-                          <span className="font-mono text-[8px] uppercase tracking-wider text-champagne-gold">
-                            No. 0{sIdx + 2}
-                          </span>
-                        </div>
-                      </div>
+                      </button>
 
-                      {/* Supporting Details */}
-                      <div className="flex-1 flex flex-col justify-between w-full h-full">
-                        <div>
-                          <div className="flex items-center justify-between text-[11px] font-mono text-gray-400 mb-1">
-                            <span className="uppercase tracking-wider text-champagne-gold/75 truncate max-w-[130px]">
-                              {cake.cakeType}
-                            </span>
-                            <span className="text-gray-400">{cake.servings}</span>
-                          </div>
-
-                          <h4 className="font-serif text-base sm:text-lg text-brand-white group-hover:text-primary-gold transition-colors leading-snug mb-2 font-normal">
-                            <Link to={`/creations/${cake.slug}`}>{cake.name}</Link>
-                          </h4>
-                        </div>
-
-                        <div className="pt-2 border-t border-bronze/20 flex items-center justify-between">
-                          <span className="font-serif text-base text-primary-gold font-normal">
-                            {cake.priceDisplay}
-                          </span>
-
-                          <Link
-                            to={`/creations/${cake.slug}`}
-                            className="inline-flex items-center gap-1.5 text-xs font-sans uppercase tracking-wider text-champagne-gold hover:text-white transition-colors group-hover:translate-x-1 duration-200"
-                          >
-                            <span>View Details</span>
-                            <span aria-hidden="true">&rarr;</span>
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Secondary Suite: Dynamic Editorial Arrangement for Items 3–7 */}
-            {paginatedProducts.length > 3 && (
-              <div className="pt-8 border-t border-bronze/20">
-                <div className="flex items-center gap-3 mb-6">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-champagne-gold/70">
-                    Additional Curated Works
-                  </span>
-                  <span className="w-8 h-[1px] bg-bronze/30" />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8">
-                  {paginatedProducts.slice(3).map((cake, idx) => {
-                    // Assign varied visual rhythm across 12 cols:
-                    // 1 item: 12 cols
-                    // 2 items: 7 cols & 5 cols
-                    // 3+ items: alternating 4 cols or 6 cols
-                    const remainingCount = paginatedProducts.slice(3).length
-                    let colSpan = 'lg:col-span-4'
-                    let aspectClass = 'aspect-4/3'
-
-                    if (remainingCount === 1) {
-                      colSpan = 'sm:col-span-2 lg:col-span-8 lg:col-start-3'
-                      aspectClass = 'aspect-16/10'
-                    } else if (remainingCount === 2) {
-                      colSpan = idx === 0 ? 'lg:col-span-7' : 'lg:col-span-5'
-                      aspectClass = idx === 0 ? 'aspect-16/10' : 'aspect-4/3'
-                    } else if (remainingCount >= 4 && idx < 2) {
-                      colSpan = idx === 0 ? 'lg:col-span-7' : 'lg:col-span-5'
-                      aspectClass = 'aspect-16/10'
-                    }
-
-                    return (
-                      <article
-                        key={cake.id}
-                        className={`${colSpan} group flex flex-col bg-[#181512]/60 hover:bg-[#181512] border border-bronze/25 hover:border-primary-gold/50 rounded-sm overflow-hidden transition-all duration-300 shadow-md`}
+                      <h3
+                        className={`font-serif font-normal text-brand-white group-hover:text-primary-gold transition-colors mb-2 ${
+                          isFourCol ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
+                        }`}
                       >
-                        {/* Image Frame */}
-                        <div
-                          onClick={() => openLightbox(cake)}
-                          className={`relative w-full ${aspectClass} overflow-hidden bg-[#141210] cursor-pointer`}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`Preview ${cake.name} in Exhibition Lightbox`}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault()
-                              openLightbox(cake)
-                            }
-                          }}
-                        >
-                          <img
-                            src={cake.image}
-                            alt={cake.alt}
-                            className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-500 ease-out"
-                            loading="lazy"
-                          />
-                        </div>
+                        <Link to={`/creations/${cake.slug}`}>
+                          {cake.name}
+                        </Link>
+                      </h3>
+                    </div>
 
-                        {/* Product Information */}
-                        <div className="p-5 flex-1 flex flex-col justify-between">
-                          <div>
-                            <div className="flex items-center justify-between text-xs font-mono text-gray-400 mb-1.5">
-                              <span className="uppercase tracking-wider text-champagne-gold/75 truncate max-w-[140px]">
-                                {cake.cakeType}
-                              </span>
-                              <span className="text-gray-400">{cake.servings}</span>
-                            </div>
-
-                            <h4 className="font-serif text-lg text-brand-white group-hover:text-primary-gold transition-colors leading-snug mb-3 font-normal">
-                              <Link to={`/creations/${cake.slug}`}>{cake.name}</Link>
-                            </h4>
-                          </div>
-
-                          <div className="pt-3 border-t border-bronze/20 flex items-center justify-between">
-                            <div>
-                              <span className="block text-[9px] font-mono uppercase tracking-wider text-gray-400">
-                                Estimate
-                              </span>
-                              <span className="font-serif text-base text-primary-gold font-normal">
-                                {cake.priceDisplay}
-                              </span>
-                            </div>
-
-                            <Link
-                              to={`/creations/${cake.slug}`}
-                              className="inline-flex items-center gap-1.5 text-xs font-sans uppercase tracking-wider text-champagne-gold hover:text-white transition-colors group-hover:translate-x-1 duration-200"
-                            >
-                              <span>View Details</span>
-                              <span aria-hidden="true">&rarr;</span>
-                            </Link>
-                          </div>
-                        </div>
-                      </article>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+                    <div className="flex items-baseline justify-between gap-4 pt-1">
+                      <span className="font-serif text-base text-primary-gold">
+                        {cake.priceDisplay}
+                      </span>
+                      <Link
+                        to={`/creations/${cake.slug}`}
+                        className="text-xs font-sans text-gray-400 hover:text-primary-gold transition-colors"
+                      >
+                        {cake.servings}
+                      </Link>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <nav
                 aria-label="Collection Pagination"
-                className="pt-10 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-bronze/25"
+                className="pt-14 mt-16 sm:mt-24 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10"
               >
                 <div className="text-xs font-mono text-gray-400">
                   Page {currentPage} of {totalPages} &bull; {totalItems} total creations
@@ -1226,21 +642,21 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
                     type="button"
                     onClick={() => goToPage(currentPage - 1)}
                     disabled={currentPage <= 1}
-                    className="px-4 py-2 rounded-sm border border-bronze/40 text-xs font-mono uppercase tracking-wider text-champagne-gold hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    className="px-4 py-2.5 rounded border border-primary-gold/40 text-xs font-mono uppercase tracking-wider text-champagne-gold hover:text-brand-white hover:border-primary-gold disabled:opacity-30 disabled:pointer-events-none transition-colors min-h-[44px] cursor-pointer"
                   >
                     &larr; Previous
                   </button>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                       <button
                         key={p}
                         type="button"
                         onClick={() => goToPage(p)}
-                        className={`w-9 h-9 rounded-sm text-xs font-mono transition-colors ${
+                        className={`min-w-[40px] min-h-[40px] rounded text-xs font-mono transition-colors cursor-pointer ${
                           p === currentPage
-                            ? 'bg-primary-gold text-dark-canvas font-bold'
-                            : 'border border-bronze/30 text-gray-300 hover:border-primary-gold'
+                            ? 'bg-primary-gold text-[#141210] font-semibold'
+                            : 'border border-white/15 text-gray-300 hover:border-primary-gold'
                         }`}
                         aria-current={p === currentPage ? 'page' : undefined}
                       >
@@ -1253,7 +669,7 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
                     type="button"
                     onClick={() => goToPage(currentPage + 1)}
                     disabled={currentPage >= totalPages}
-                    className="px-4 py-2 rounded-sm border border-bronze/40 text-xs font-mono uppercase tracking-wider text-champagne-gold hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    className="px-4 py-2.5 rounded border border-primary-gold/40 text-xs font-mono uppercase tracking-wider text-champagne-gold hover:text-brand-white hover:border-primary-gold disabled:opacity-30 disabled:pointer-events-none transition-colors min-h-[44px] cursor-pointer"
                   >
                     Next &rarr;
                   </button>
@@ -1272,55 +688,58 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
-          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-black/85 animate-fadeIn"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-black/85"
           onClick={closeLightbox}
         >
-          {/* Navigation Arrow: Previous */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              prevLightbox()
-            }}
-            className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-dark-canvas border border-primary-gold/50 items-center justify-center text-2xl transition-all shadow-xl cursor-pointer"
-            aria-label="Previous cake"
-          >
-            &#8249;
-          </button>
+          {/* Desktop Navigation Arrows */}
+          {filteredProducts.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  prevLightbox()
+                }}
+                className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-[#141210] border border-primary-gold/50 items-center justify-center text-2xl transition-colors cursor-pointer"
+                aria-label="Previous cake"
+              >
+                &#8249;
+              </button>
 
-          {/* Navigation Arrow: Next */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              nextLightbox()
-            }}
-            className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-dark-canvas border border-primary-gold/50 items-center justify-center text-2xl transition-all shadow-xl cursor-pointer"
-            aria-label="Next cake"
-          >
-            &#8250;
-          </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  nextLightbox()
+                }}
+                className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded bg-[#181512] hover:bg-primary-gold text-champagne-gold hover:text-[#141210] border border-primary-gold/50 items-center justify-center text-2xl transition-colors cursor-pointer"
+                aria-label="Next cake"
+              >
+                &#8250;
+              </button>
+            </>
+          )}
 
           <div
-            className="relative w-full max-w-4xl bg-[#181512] border border-bronze/50 rounded-xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh]"
+            className="relative w-full max-w-4xl bg-[#181512] border border-primary-gold/30 rounded overflow-hidden flex flex-col md:flex-row max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <button
               type="button"
               onClick={closeLightbox}
-              className="absolute top-3 right-3 z-30 w-9 h-9 rounded-full bg-[#141210]/80 hover:bg-primary-gold text-gray-300 hover:text-dark-canvas border border-bronze/40 flex items-center justify-center transition-all cursor-pointer"
+              className="absolute top-3 right-3 z-30 w-10 h-10 rounded bg-[#141210]/90 hover:bg-primary-gold text-gray-200 hover:text-[#141210] border border-white/15 flex items-center justify-center text-lg transition-colors cursor-pointer"
               aria-label="Close modal"
             >
               &times;
             </button>
 
             {/* Cake Photo Preview */}
-            <div className="w-full md:w-1/2 relative bg-[#141210] flex items-center justify-center min-h-[260px] md:min-h-[420px] overflow-hidden">
+            <div className="w-full md:w-1/2 relative bg-[#141210] flex items-center justify-center min-h-[240px] md:min-h-[420px] overflow-hidden">
               <img
                 src={quickViewCake.image}
                 alt={quickViewCake.alt}
-                className="w-full h-full object-cover object-center max-h-[50vh] md:max-h-full"
+                className="w-full h-full object-cover object-center max-h-[48vh] md:max-h-full"
               />
             </div>
 
@@ -1337,29 +756,29 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
                   </span>
                 </div>
 
-                <h3 id="lightbox-title" className="font-serif text-2xl sm:text-3xl text-[#F7EBD9] leading-snug mb-2">
+                <h3 id="lightbox-title" className="font-serif text-2xl sm:text-3xl text-brand-white leading-snug mb-2">
                   {quickViewCake.name}
                 </h3>
 
-                <div className="text-primary-gold font-serif text-xl font-semibold mb-3">
+                <div className="text-primary-gold font-serif text-xl font-normal mb-3">
                   {quickViewCake.priceDisplay}{' '}
-                  <span className="text-xs font-mono font-normal text-gray-400">
+                  <span className="text-xs font-mono text-gray-400">
                     ({quickViewCake.tiersDisplay || `${quickViewCake.tiers} Tiers`})
                   </span>
                 </div>
 
-                <p className="font-sans text-xs sm:text-sm text-gray-300 leading-relaxed mb-4 font-light">
+                <p className="font-sans text-xs sm:text-sm text-gray-300 leading-relaxed mb-5 font-light">
                   {quickViewCake.description}
                 </p>
 
                 {quickViewCake.flavorOptions && (
-                  <div className="mb-4 pt-3 border-t border-bronze/25">
-                    <span className="font-serif text-[11px] uppercase tracking-wider text-champagne-gold font-semibold block mb-1.5">
-                      Signature Flavour Pairings:
+                  <div className="mb-5 pt-3 border-t border-white/10">
+                    <span className="font-serif text-[11px] uppercase tracking-wider text-champagne-gold block mb-2">
+                      Signature Flavour Pairings
                     </span>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {quickViewCake.flavorOptions.map((f, i) => (
-                        <span key={i} className="text-[10px] font-sans px-2 py-0.5 rounded bg-[#1F1C18] border border-bronze/30 text-gray-300">
+                        <span key={i} className="text-[11px] font-sans px-2.5 py-0.5 rounded bg-[#141210] border border-white/10 text-gray-300">
                           {f}
                         </span>
                       ))}
@@ -1368,22 +787,43 @@ export default function CollectionPage({ categoryKey: propCategoryKey }) {
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-4 border-t border-bronze/30 flex items-center gap-3">
-                <Link
-                  to={`/creations/${quickViewCake.slug}`}
-                  onClick={closeLightbox}
-                  className="flex-1 py-3 px-4 rounded bg-primary-gold text-dark-canvas text-xs font-semibold uppercase tracking-wider text-center hover:bg-gold-highlight transition-all shadow-sm"
-                >
-                  View Product Page &rarr;
-                </Link>
-                <Link
-                  to="/custom-cake"
-                  onClick={closeLightbox}
-                  className="py-3 px-4 rounded border border-primary-gold/60 text-champagne-gold hover:text-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-primary-gold/10 transition-colors"
-                >
-                  Custom Request
-                </Link>
+              {/* Action Buttons & Mobile Navigation */}
+              <div className="pt-4 border-t border-white/10 space-y-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <Link
+                    to={`/creations/${quickViewCake.slug}`}
+                    onClick={closeLightbox}
+                    className="flex-1 py-3 px-4 rounded bg-primary-gold text-[#141210] text-xs font-semibold uppercase tracking-wider text-center hover:bg-gold-highlight transition-colors min-h-[44px] flex items-center justify-center"
+                  >
+                    View Product Page &rarr;
+                  </Link>
+                  <Link
+                    to="/custom-cake"
+                    onClick={closeLightbox}
+                    className="py-3 px-4 rounded border border-primary-gold/55 text-champagne-gold hover:text-brand-white text-xs font-semibold uppercase tracking-wider text-center hover:bg-primary-gold/10 transition-colors min-h-[44px] flex items-center justify-center"
+                  >
+                    Custom Request
+                  </Link>
+                </div>
+
+                {filteredProducts.length > 1 && (
+                  <div className="flex md:hidden items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      onClick={prevLightbox}
+                      className="px-4 py-2 rounded border border-primary-gold/40 text-xs font-mono uppercase tracking-wider text-champagne-gold min-h-[40px]"
+                    >
+                      &larr; Prev
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextLightbox}
+                      className="px-4 py-2 rounded border border-primary-gold/40 text-xs font-mono uppercase tracking-wider text-champagne-gold min-h-[40px]"
+                    >
+                      Next &rarr;
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
